@@ -1,0 +1,87 @@
+default:
+  image: maven:3.9.11-eclipse-temurin-21
+  before_script:
+    - export MAVEN_OPTS="-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+stages:
+  - test
+  - build
+  - deploy-reports
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_DRIVER: overlay2
+  TESTCONTAINERS_RYUK_DISABLED: "false"
+  SPRING_PROFILES_ACTIVE: test
+
+cache:
+  key: maven
+  paths:
+    - .m2/repository
+
+.default-rules: &default-rules
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+# ------------------------------
+# Tests (Unit + Intégration + E2E)
+# ------------------------------
+test:
+  stage: test
+  <<: *default-rules
+  services:
+    - name: docker:26-dind
+      command: ["--tls=false"]
+  script:
+    - mvn clean verify
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/*.xml
+        - target/failsafe-reports/*.xml
+    paths:
+      - target/site/jacoco/index.html
+      - target/reports/checkstyle.html
+      - target/surefire-reports
+      - target/failsafe-reports
+    expire_in: 1 week
+
+# ------------------------------
+# Build (no tests)
+# ------------------------------
+build:
+  stage: build
+  <<: *default-rules
+  needs:
+    - test
+  script:
+    - mvn clean package -DskipTests
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 week
+
+# ------------------------------
+# Publish test reports
+# ------------------------------
+pages:
+  stage: deploy-reports
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  needs:
+    - test
+  script:
+    - rm -rf public
+    - mkdir -p public/checkstyle
+    - mkdir -p public/jacoco
+
+    - cp target/reports/checkstyle.html public/checkstyle/index.html
+    - cp -r target/site/jacoco/* public/jacoco || true
+
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
