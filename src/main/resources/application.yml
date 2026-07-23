@@ -8,7 +8,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/qdlc_database
     username: user
-    password: 123
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
   
   # -----------------------------
@@ -17,7 +17,7 @@ spring:
   jpa:
     # Hibernate should NOT modify the database directly
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
     # Show SQL in the console
     show-sql: true
     properties:
@@ -67,5 +67,5 @@ logging:
 # -----------------------------
 security:
   jwt:
-    secret-key: fVDREZM3O5Ah01rtgPN2I279RWEd1zjiBZoVnihACpE=
+    secret-key: ${JWT_SECRET}
     expiration-time: 86400000

@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: mysql:latest
+    image: mysql:8.3
     container_name: qdlc-api-mysql-container
     environment:
       MYSQL_ROOT_PASSWORD: 123

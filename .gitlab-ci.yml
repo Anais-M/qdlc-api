@@ -43,8 +43,8 @@ test:
         - target/surefire-reports/*.xml
         - target/failsafe-reports/*.xml
     paths:
-      - target/site/jacoco/index.html
-      - target/reports/checkstyle.html
+      - target/site/jacoco/
+      - target/reports/
       - target/surefire-reports
       - target/failsafe-reports
     expire_in: 1 week
@@ -78,8 +78,9 @@ pages:
     - mkdir -p public/checkstyle
     - mkdir -p public/jacoco
 
-    - cp target/reports/checkstyle.html public/checkstyle/index.html
-    - cp -r target/site/jacoco/* public/jacoco || true
+    - cp -r target/reports/. public/checkstyle
+    - mv public/checkstyle/checkstyle.html public/checkstyle/index.html
+    - cp -r target/site/jacoco/. public/jacoco
 
   artifacts:
     paths:
