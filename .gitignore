@@ -34,3 +34,9 @@ build/
 
 ### Docs de travail (specs / plans internes, non versionnés) ###
 docs/superpowers/
+
+### Logs applicatifs ###
+logs/
+
+### Config MCP locale ###
+.mcp.json

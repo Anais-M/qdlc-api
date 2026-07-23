@@ -6,7 +6,7 @@ spring:
     name: qdlc-api
   
   datasource:
-    url: jdbc:mysql://localhost:3306/ttrpg_database
+    url: jdbc:mysql://localhost:3306/qdlc_database
     username: user
     password: 123
     driver-class-name: com.mysql.cj.jdbc.Driver
