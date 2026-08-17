@@ -20,14 +20,24 @@ REST-assured) et le rapport de couverture JaCoCo.
 
 ## Lancer en local
 
-Nécessite une base MySQL accessible (voir `src/main/resources/application.yml`).
+L'application a besoin d'une base MySQL.
 
 ```bash
+docker compose up -d        # démarre MySQL (qdlc_database) sur localhost:3306
 ./mvnw spring-boot:run
 ```
 
-Documentation OpenAPI disponible sur `/swagger-ui.html` une fois l'application démarrée.
+Les endpoints sont préfixés par `/api` (ex. `POST /api/auth/signup`, `GET /api/games`).
+Documentation OpenAPI sur `/swagger-ui.html` une fois l'application démarrée.
 
-## Architecture
+### Données de démo (profil `dev`)
 
-Voir la spec de conception : `docs/superpowers/specs/2026-07-22-qdlc-api-cleanup-design.md`.
+Le profil `dev` active un seeder (`DevDataSeeder`) qui insère au démarrage un
+utilisateur MJ (`gm@dev.local`) et 30 parties de démonstration (ne fait rien si des parties existent
+déjà) et ne s'active **jamais** en test/CI/prod.
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Pour reset : `docker compose down -v && docker compose up -d`.
