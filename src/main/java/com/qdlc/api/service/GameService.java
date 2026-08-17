@@ -9,9 +9,10 @@ import com.qdlc.api.exception.GameNotFoundException;
 import com.qdlc.api.mapper.GameMapper;
 import com.qdlc.api.mapper.SessionMapper;
 import com.qdlc.api.repository.GameRepository;
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedModel;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,12 +37,11 @@ public class GameService {
     return game;
   }
 
-  public List<GameResponseDto> getGames() {
+  public PagedModel<GameResponseDto> getGames(Pageable pageable) {
     log.info("Fetching all games");
-    return gameRepository.findAll()
-            .stream()
-            .map(gameMapper::toDto)
-            .toList();
+    return new PagedModel<>(
+            gameRepository.findAll(pageable)
+            .map(gameMapper::toDto));
   }
 
   public GameResponseDto getGame(Long id) {

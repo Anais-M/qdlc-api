@@ -10,6 +10,11 @@ spring:
     username: user
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    web:
+      pageable:
+        max-page-size: 200
   
   # -----------------------------
   # Hibernate Configuration
