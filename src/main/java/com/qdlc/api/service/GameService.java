@@ -3,18 +3,78 @@ package com.qdlc.api.service;
 import com.qdlc.api.domain.dto.CreateGameRequestDto;
 import com.qdlc.api.domain.dto.GameResponseDto;
 import com.qdlc.api.domain.dto.UpdateGameRequestDto;
+import com.qdlc.api.domain.entity.Game;
 import com.qdlc.api.domain.entity.User;
-import jakarta.validation.constraints.NotNull;
+import com.qdlc.api.exception.GameNotFoundException;
+import com.qdlc.api.mapper.GameMapper;
+import com.qdlc.api.mapper.SessionMapper;
+import com.qdlc.api.repository.GameRepository;
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-public interface GameService {
-  GameResponseDto getGame(@NotNull Long id);
+@Slf4j
+@AllArgsConstructor
+@Service
+public class GameService {
+  private final GameRepository gameRepository;
+  private final GameMapper gameMapper;
+  private final SessionMapper sessionMapper;
 
-  List<GameResponseDto> getGames();
+  private Game getGameById(Long id) {
+    return gameRepository.findById(id).orElseThrow(() -> new GameNotFoundException(id));
+  }
 
-  GameResponseDto createGame(CreateGameRequestDto gameDto, User user);
+  private Game getOwnedGameById(Long id, User currentUser) {
+    Game game = getGameById(id);
+    if (!game.getGameMaster().getId().equals(currentUser.getId())) {
+      throw new AccessDeniedException("You are not allowed to modify this game");
+    }
+    return game;
+  }
 
-  GameResponseDto updateGame(Long id, @NotNull UpdateGameRequestDto updateGameDto);
+  public List<GameResponseDto> getGames() {
+    log.info("Fetching all games");
+    return gameRepository.findAll()
+            .stream()
+            .map(gameMapper::toDto)
+            .toList();
+  }
 
-  void deleteGame(@NotNull Long id);
+  public GameResponseDto getGame(Long id) {
+    log.info("Fetching game with ID {}", id);
+    return gameMapper.toDto(getGameById(id));
+  }
+
+  @Transactional
+  public GameResponseDto createGame(CreateGameRequestDto gameDto, User gameMaster) {
+    log.info("Creating game: {}", gameDto);
+    Game entity = gameMapper.toEntity(gameDto, gameMaster);
+    Game savedGame = gameRepository.save(entity);
+    log.info("Game created: {}", savedGame.getId());
+    return gameMapper.toDto(savedGame);
+  }
+
+  @Transactional
+  public GameResponseDto updateGame(Long id, UpdateGameRequestDto updateGameDto, User currentUser) {
+    Game gameEntity = getOwnedGameById(id, currentUser);
+    gameMapper.update(updateGameDto, gameEntity);
+    if (updateGameDto.sessions() != null) {
+      gameEntity.getSessions().clear();
+      gameEntity.getSessions().addAll(
+              sessionMapper.toEntityList(updateGameDto.sessions(), gameEntity)
+      );
+    }
+    log.info("Game updated: {}", gameEntity.getId());
+    return gameMapper.toDto(gameEntity);
+  }
+
+  @Transactional
+  public void deleteGame(Long id, User currentUser) {
+    gameRepository.delete(getOwnedGameById(id, currentUser));
+    log.info("Game deleted: {}", id);
+  }
 }

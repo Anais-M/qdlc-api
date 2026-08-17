@@ -15,6 +15,14 @@ public final class AuthTestData {
         );
     }
 
+    public static SignupRequest secondUserSignup() {
+        return new SignupRequest(
+                "john.doe@example.com",
+                DEFAULT_PASSWORD,
+                "John Doe"
+        );
+    }
+
     public static LoginRequest validLogin() {
         return new LoginRequest(
                 DEFAULT_EMAIL,
