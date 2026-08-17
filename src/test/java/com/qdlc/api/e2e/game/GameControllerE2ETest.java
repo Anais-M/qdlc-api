@@ -147,7 +147,47 @@ class GameControllerE2ETest extends BaseE2ETest {
         gameSteps.getGame(gameId).statusCode(404);
     }
 
-    //anais@TODO: add test delete game created by other user
+    @Test
+    void shouldFailUpdateGameCreatedByOtherUser() {
+        Integer gameId = gameSteps.createGame(GameTestData.originalGame())
+                .statusCode(201)
+                .extract()
+                .path("id");
+
+        GameSteps otherUserSteps = otherUserSteps();
+
+        otherUserSteps.updateGame(gameId, GameTestData.updatedGame()).statusCode(403);
+
+        // The game must remain unchanged for its owner
+        GameResponse response = gameSteps.getGame(gameId)
+                .statusCode(200)
+                .extract()
+                .as(GameResponse.class);
+        assertThat(response)
+                .usingRecursiveComparison(withoutId())
+                .isEqualTo(GameTestData.originalGame());
+    }
+
+    @Test
+    void shouldFailDeleteGameCreatedByOtherUser() {
+        Integer gameId = gameSteps.createGame(GameTestData.originalGame())
+                .statusCode(201)
+                .extract()
+                .path("id");
+
+        GameSteps otherUserSteps = otherUserSteps();
+
+        otherUserSteps.deleteGame(gameId).statusCode(403);
+
+        // The game must still exist for its owner
+        gameSteps.getGame(gameId).statusCode(200);
+    }
+
+    private GameSteps otherUserSteps() {
+        AuthSteps otherAuth = new AuthSteps();
+        otherAuth.signupAndLogin(AuthTestData.secondUserSignup());
+        return new GameSteps(otherAuth);
+    }
 
     @Test
     void shouldFailDeleteGameWithoutAuth() {

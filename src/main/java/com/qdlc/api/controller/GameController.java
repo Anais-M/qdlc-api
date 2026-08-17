@@ -99,8 +99,10 @@ public class GameController {
   public GameResponseDto updateGame(
           final @PathVariable Long gameId,
           final @RequestBody @Valid UpdateGameRequestDto updateGameDto) {
-    log.info("PUT /api/games/{} called with {}", gameId, updateGameDto);
-    return gameService.updateGame(gameId, updateGameDto);
+    var currentUser = authUtils.getCurrentUser();
+    log.info("PUT /api/games/{} called with {} by user {}",
+            gameId, updateGameDto, currentUser.getId());
+    return gameService.updateGame(gameId, updateGameDto, currentUser);
   }
 
   /**
@@ -110,8 +112,9 @@ public class GameController {
    */
   @DeleteMapping("/{gameId}")
   public void deleteGame(final @PathVariable Long gameId) {
-    log.info("DELETE /api/games/{} called", gameId);
-    gameService.deleteGame(gameId);
+    var currentUser = authUtils.getCurrentUser();
+    log.info("DELETE /api/games/{} called by user {}", gameId, currentUser.getId());
+    gameService.deleteGame(gameId, currentUser);
   }
 }
 
