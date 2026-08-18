@@ -52,9 +52,11 @@ public class GameService {
     log.info("Creating game: {}", gameDto);
     Game entity =
         Game.create(gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster);
+
     if (gameDto.sessions() != null) {
       gameDto.sessions().forEach(dto -> entity.addSession(sessionMapper.toEntity(dto)));
     }
+
     Game savedGame = gameRepository.save(entity);
     log.info("Game created: {}", savedGame.getId());
     return gameMapper.toDto(savedGame);
@@ -64,17 +66,29 @@ public class GameService {
   public GameResponseDto updateGame(Long id, UpdateGameRequestDto updateGameDto, User currentUser) {
     Game gameEntity = getOwnedGameById(id, currentUser);
     gameMapper.update(updateGameDto, gameEntity);
+
     if (updateGameDto.sessions() != null) {
       gameEntity.getSessions().clear();
       updateGameDto.sessions().forEach(dto -> gameEntity.addSession(sessionMapper.toEntity(dto)));
     }
+
     log.info("Game updated: {}", gameEntity.getId());
     return gameMapper.toDto(gameEntity);
   }
 
   @Transactional
   public void deleteGame(Long id, User currentUser) {
-    gameRepository.delete(getOwnedGameById(id, currentUser));
-    log.info("Game deleted: {}", id);
+    Game game = getOwnedGameById(id, currentUser);
+    if (game.hasPlayers()) {
+      game.cancel();
+    } else {
+      gameRepository.delete(game);
+    }
+  }
+
+  @Transactional
+  public void signup(User player, Long gameId) {
+    Game game = getGameById(gameId);
+    game.registerPlayer(player);
   }
 }
