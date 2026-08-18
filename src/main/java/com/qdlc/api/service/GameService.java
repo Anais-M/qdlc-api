@@ -50,7 +50,11 @@ public class GameService {
   @Transactional
   public GameResponseDto createGame(CreateGameRequestDto gameDto, User gameMaster) {
     log.info("Creating game: {}", gameDto);
-    Game entity = gameMapper.toEntity(gameDto, gameMaster);
+    Game entity =
+        Game.create(gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster);
+    if (gameDto.sessions() != null) {
+      gameDto.sessions().forEach(dto -> entity.addSession(sessionMapper.toEntity(dto)));
+    }
     Game savedGame = gameRepository.save(entity);
     log.info("Game created: {}", savedGame.getId());
     return gameMapper.toDto(savedGame);
@@ -62,9 +66,7 @@ public class GameService {
     gameMapper.update(updateGameDto, gameEntity);
     if (updateGameDto.sessions() != null) {
       gameEntity.getSessions().clear();
-      gameEntity
-          .getSessions()
-          .addAll(sessionMapper.toEntityList(updateGameDto.sessions(), gameEntity));
+      updateGameDto.sessions().forEach(dto -> gameEntity.addSession(sessionMapper.toEntity(dto)));
     }
     log.info("Game updated: {}", gameEntity.getId());
     return gameMapper.toDto(gameEntity);

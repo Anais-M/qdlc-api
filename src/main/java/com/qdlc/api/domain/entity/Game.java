@@ -54,4 +54,19 @@ public class Game {
   private LocalDateTime createdAt;
 
   @UpdateTimestamp private LocalDateTime updatedAt;
+
+  public static Game create(String name, String description, Integer nbPlayers, User gameMaster) {
+    return Game.builder()
+        .name(name)
+        .description(description)
+        .nbPlayers(nbPlayers)
+        .gameMaster(gameMaster)
+        .deleted(false)
+        .build();
+  }
+
+  public void addSession(Session session) {
+    sessions.add(session);
+    session.setGame(this);
+  }
 }
