@@ -15,9 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Authentification endpoint.
- */
+/** Authentification endpoint. */
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -26,9 +24,7 @@ public class AuthController {
   private final AuthService authService;
   private final JwtUtils jwt;
 
-  /**
-   * Signup endpoint.
-   */
+  /** Signup endpoint. */
   @PostMapping("/signup")
   public ResponseEntity<SignUpResponseDto> register(@RequestBody @Valid SignupDto registerUserDto) {
     User registeredUser = authService.signup(registerUserDto);
@@ -40,9 +36,7 @@ public class AuthController {
     return ResponseEntity.ok(signUpResponse);
   }
 
-  /**
-   * Login endpoint.
-   */
+  /** Login endpoint. */
   @PostMapping("/login")
   public ResponseEntity<LoginResponseDto> login(@RequestBody @Valid LoginDto loginUserDto) {
     User authenticatedUser = authService.authenticate(loginUserDto);

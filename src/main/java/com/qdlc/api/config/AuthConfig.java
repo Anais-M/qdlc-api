@@ -14,12 +14,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 /**
  * Spring configuration class for authentication and security-related beans.
  *
- * <p>Provides beans to configure authentication in the application, including
- * the {@link AuthenticationManager}, {@link PasswordEncoder}, and {@link
- * AuthenticationProvider}.</p>
+ * <p>Provides beans to configure authentication in the application, including the {@link
+ * AuthenticationManager}, {@link PasswordEncoder}, and {@link AuthenticationProvider}.
  *
- * <p>The class uses {@link RequiredArgsConstructor} to inject required
- * dependencies.</p>
+ * <p>The class uses {@link RequiredArgsConstructor} to inject required dependencies.
  */
 @Configuration
 @RequiredArgsConstructor
@@ -28,22 +26,20 @@ public class AuthConfig {
   /**
    * Provides the {@link AuthenticationManager} used by Spring Security.
    *
-   * @param config the {@link AuthenticationConfiguration} provided by Spring
-   *               Security
+   * @param config the {@link AuthenticationConfiguration} provided by Spring Security
    * @return the configured {@link AuthenticationManager}
    * @throws Exception if the AuthenticationManager cannot be retrieved
    */
   @Bean
-  public AuthenticationManager authenticationManager(
-          final AuthenticationConfiguration config) throws Exception {
+  public AuthenticationManager authenticationManager(final AuthenticationConfiguration config)
+      throws Exception {
     return config.getAuthenticationManager();
   }
 
   /**
    * Provides a {@link PasswordEncoder} for encoding and verifying passwords.
    *
-   * <p>This implementation uses {@link BCryptPasswordEncoder} to securely hash
-   * passwords.</p>
+   * <p>This implementation uses {@link BCryptPasswordEncoder} to securely hash passwords.
    *
    * @return a {@link PasswordEncoder} instance
    */
@@ -53,23 +49,19 @@ public class AuthConfig {
   }
 
   /**
-   * Provides an {@link AuthenticationProvider} that uses a {@link
-   * UserDetailsService} for retrieving user details and a
-   * {@link PasswordEncoder}for password verification.
+   * Provides an {@link AuthenticationProvider} that uses a {@link UserDetailsService} for
+   * retrieving user details and a {@link PasswordEncoder}for password verification.
    *
-   * <p>This bean configures a {@link DaoAuthenticationProvider}
-   * with the provided {@link UserDetailsService} and the
-   * {@link #passwordEncoder()}.</p>
+   * <p>This bean configures a {@link DaoAuthenticationProvider} with the provided {@link
+   * UserDetailsService} and the {@link #passwordEncoder()}.
    *
-   * @param userDetailsService the {@link UserDetailsService} used to load user
-   *                           data
+   * @param userDetailsService the {@link UserDetailsService} used to load user data
    * @return a configured {@link AuthenticationProvider}
    */
   @Bean
   public AuthenticationProvider authenticationProvider(
-          final UserDetailsService userDetailsService) {
-    DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(
-            userDetailsService);
+      final UserDetailsService userDetailsService) {
+    DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
     authProvider.setPasswordEncoder(passwordEncoder());
 
     return authProvider;

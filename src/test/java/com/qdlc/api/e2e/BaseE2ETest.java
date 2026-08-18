@@ -18,28 +18,27 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public abstract class BaseE2ETest {
 
-    @Container
-    static MySQLContainer<?> mysql =
-            new MySQLContainer<>("mysql:8.3")
-                    .withDatabaseName("testdb")
-                    .withUsername("test")
-                    .withPassword("test");
+  @Container
+  static MySQLContainer<?> mysql =
+      new MySQLContainer<>("mysql:8.3")
+          .withDatabaseName("testdb")
+          .withUsername("test")
+          .withPassword("test");
 
-    @DynamicPropertySource
-    static void datasourceProps(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", mysql::getJdbcUrl);
-        registry.add("spring.datasource.username", mysql::getUsername);
-        registry.add("spring.datasource.password", mysql::getPassword);
-        registry.add("spring.datasource.driver-class-name", mysql::getDriverClassName);
-    }
+  @DynamicPropertySource
+  static void datasourceProps(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", mysql::getJdbcUrl);
+    registry.add("spring.datasource.username", mysql::getUsername);
+    registry.add("spring.datasource.password", mysql::getPassword);
+    registry.add("spring.datasource.driver-class-name", mysql::getDriverClassName);
+  }
 
-    @LocalServerPort
-    int port;
+  @LocalServerPort int port;
 
-    @BeforeEach
-    void setupRestAssured() {
-        RestAssured.baseURI = "http://localhost";
-        RestAssured.port = port;
-        RestAssured.basePath = "/api";
-    }
+  @BeforeEach
+  void setupRestAssured() {
+    RestAssured.baseURI = "http://localhost";
+    RestAssured.port = port;
+    RestAssured.basePath = "/api";
+  }
 }

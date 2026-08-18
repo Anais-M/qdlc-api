@@ -19,9 +19,6 @@ public interface SessionMapper {
     if (dtos == null) {
       return List.of();
     }
-    return dtos.stream()
-            .map(dto -> toEntity(dto, game))
-            .toList();
-
+    return dtos.stream().map(dto -> toEntity(dto, game)).toList();
   }
 }

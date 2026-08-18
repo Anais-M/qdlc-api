@@ -15,7 +15,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-
 @Getter
 @Setter
 @Builder
@@ -40,8 +39,7 @@ public class User implements UserDetails {
   @Column(updatable = false)
   private LocalDateTime createdAt;
 
-  @UpdateTimestamp
-  private LocalDateTime updatedAt;
+  @UpdateTimestamp private LocalDateTime updatedAt;
 
   @Builder.Default
   @OneToMany(mappedBy = "gameMaster")

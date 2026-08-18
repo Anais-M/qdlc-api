@@ -10,16 +10,18 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.springframework.beans.factory.annotation.Autowired;
 
-@Mapper(componentModel = "spring", uses = {SessionMapper.class})
+@Mapper(
+    componentModel = "spring",
+    uses = {SessionMapper.class})
 public abstract class GameMapper {
 
-  @Autowired
-  protected SessionMapper sessionMapper;
+  @Autowired protected SessionMapper sessionMapper;
 
   public abstract GameResponseDto toDto(Game game);
 
   public Game toEntity(CreateGameRequestDto dto, User gameMaster) {
-    Game game = Game.builder()
+    Game game =
+        Game.builder()
             .name(dto.name())
             .description(dto.description())
             .nbPlayers(dto.nbPlayers())

@@ -15,9 +15,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * Seeds demo games at startup under the {@code dev} profile only, so the
- * paginated endpoints can be exercised locally. Idempotent: does nothing when
- * games already exist.
+ * Seeds demo games at startup under the {@code dev} profile only, so the paginated endpoints can be
+ * exercised locally. Idempotent: does nothing when games already exist.
  */
 @Slf4j
 @Configuration
@@ -40,7 +39,8 @@ public class DevDataSeeder {
       User gameMaster = getOrCreateGameMaster();
       List<Game> games = new ArrayList<>();
       for (int i = 1; i <= GAME_COUNT; i++) {
-        games.add(Game.builder()
+        games.add(
+            Game.builder()
                 .name("Partie #" + i)
                 .description("Jeu de démo n°" + i)
                 .nbPlayers(2 + (i % 5))
@@ -53,11 +53,15 @@ public class DevDataSeeder {
   }
 
   private User getOrCreateGameMaster() {
-    return userRepository.findByEmail("gm@dev.local")
-            .orElseGet(() -> userRepository.save(User.builder()
-                    .fullName("Dev Game Master")
-                    .email("gm@dev.local")
-                    .password(passwordEncoder.encode("Password123!"))
-                    .build()));
+    return userRepository
+        .findByEmail("gm@dev.local")
+        .orElseGet(
+            () ->
+                userRepository.save(
+                    User.builder()
+                        .fullName("Dev Game Master")
+                        .email("gm@dev.local")
+                        .password(passwordEncoder.encode("Password123!"))
+                        .build()));
   }
 }

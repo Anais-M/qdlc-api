@@ -39,9 +39,7 @@ public class GameService {
 
   public PagedModel<GameResponseDto> getGames(Pageable pageable) {
     log.info("Fetching all games");
-    return new PagedModel<>(
-            gameRepository.findAll(pageable)
-            .map(gameMapper::toDto));
+    return new PagedModel<>(gameRepository.findAll(pageable).map(gameMapper::toDto));
   }
 
   public GameResponseDto getGame(Long id) {
@@ -64,9 +62,9 @@ public class GameService {
     gameMapper.update(updateGameDto, gameEntity);
     if (updateGameDto.sessions() != null) {
       gameEntity.getSessions().clear();
-      gameEntity.getSessions().addAll(
-              sessionMapper.toEntityList(updateGameDto.sessions(), gameEntity)
-      );
+      gameEntity
+          .getSessions()
+          .addAll(sessionMapper.toEntityList(updateGameDto.sessions(), gameEntity));
     }
     log.info("Game updated: {}", gameEntity.getId());
     return gameMapper.toDto(gameEntity);

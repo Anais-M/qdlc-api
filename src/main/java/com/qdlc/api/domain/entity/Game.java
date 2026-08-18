@@ -40,10 +40,9 @@ public class Game {
 
   @ManyToMany
   @JoinTable(
-          name = "user_game",
-          joinColumns = @JoinColumn(name = "game_id"),
-          inverseJoinColumns = @JoinColumn(name = "user_id")
-  )
+      name = "user_game",
+      joinColumns = @JoinColumn(name = "game_id"),
+      inverseJoinColumns = @JoinColumn(name = "user_id"))
   private List<User> players = new ArrayList<>();
 
   @Builder.Default
@@ -54,6 +53,5 @@ public class Game {
   @Column(updatable = false)
   private LocalDateTime createdAt;
 
-  @UpdateTimestamp
-  private LocalDateTime updatedAt;
+  @UpdateTimestamp private LocalDateTime updatedAt;
 }

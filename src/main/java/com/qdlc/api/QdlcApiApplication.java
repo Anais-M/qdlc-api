@@ -6,12 +6,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 /**
  * Main class of the TTRPG Booking App application.
  *
- * <p>This class starts the Spring Boot application and initializes
- * the Spring application context. It is annotated with @SpringBootApplication,
- * which includes @Configuration, @EnableAutoConfiguration, and @ComponentScan.
- * </p>
+ * <p>This class starts the Spring Boot application and initializes the Spring application context.
+ * It is annotated with @SpringBootApplication, which
+ * includes @Configuration, @EnableAutoConfiguration, and @ComponentScan.
  *
- * <p>This is the main entry point of the application.</p>
+ * <p>This is the main entry point of the application.
  */
 @SpringBootApplication
 public class QdlcApiApplication {
@@ -26,5 +25,4 @@ public class QdlcApiApplication {
   public static void main(final String[] args) {
     SpringApplication.run(QdlcApiApplication.class, args);
   }
-
 }
