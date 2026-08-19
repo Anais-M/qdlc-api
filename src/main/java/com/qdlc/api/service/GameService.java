@@ -31,7 +31,7 @@ public class GameService {
 
   private Game getOwnedGameById(Long id, User currentUser) {
     Game game = getGameById(id);
-    if (!game.getGameMaster().getId().equals(currentUser.getId())) {
+    if (!game.isOwnedBy(currentUser)) {
       throw new AccessDeniedException("You are not allowed to modify this game");
     }
     return game;
@@ -39,9 +39,7 @@ public class GameService {
 
   public PagedModel<GameResponseDto> getGames(Pageable pageable) {
     log.info("Fetching all games");
-    return new PagedModel<>(
-            gameRepository.findAll(pageable)
-            .map(gameMapper::toDto));
+    return new PagedModel<>(gameRepository.findAll(pageable).map(gameMapper::toDto));
   }
 
   public GameResponseDto getGame(Long id) {
@@ -52,7 +50,13 @@ public class GameService {
   @Transactional
   public GameResponseDto createGame(CreateGameRequestDto gameDto, User gameMaster) {
     log.info("Creating game: {}", gameDto);
-    Game entity = gameMapper.toEntity(gameDto, gameMaster);
+    Game entity =
+        Game.create(gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster);
+
+    if (gameDto.sessions() != null) {
+      gameDto.sessions().forEach(dto -> entity.addSession(sessionMapper.toEntity(dto)));
+    }
+
     Game savedGame = gameRepository.save(entity);
     log.info("Game created: {}", savedGame.getId());
     return gameMapper.toDto(savedGame);
@@ -62,19 +66,29 @@ public class GameService {
   public GameResponseDto updateGame(Long id, UpdateGameRequestDto updateGameDto, User currentUser) {
     Game gameEntity = getOwnedGameById(id, currentUser);
     gameMapper.update(updateGameDto, gameEntity);
+
     if (updateGameDto.sessions() != null) {
       gameEntity.getSessions().clear();
-      gameEntity.getSessions().addAll(
-              sessionMapper.toEntityList(updateGameDto.sessions(), gameEntity)
-      );
+      updateGameDto.sessions().forEach(dto -> gameEntity.addSession(sessionMapper.toEntity(dto)));
     }
+
     log.info("Game updated: {}", gameEntity.getId());
     return gameMapper.toDto(gameEntity);
   }
 
   @Transactional
   public void deleteGame(Long id, User currentUser) {
-    gameRepository.delete(getOwnedGameById(id, currentUser));
-    log.info("Game deleted: {}", id);
+    Game game = getOwnedGameById(id, currentUser);
+    if (game.hasPlayers()) {
+      game.cancel();
+    } else {
+      gameRepository.delete(game);
+    }
+  }
+
+  @Transactional
+  public void signup(User player, Long gameId) {
+    Game game = getGameById(gameId);
+    game.registerPlayer(player);
   }
 }

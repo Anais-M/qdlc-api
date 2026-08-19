@@ -1,6 +1,5 @@
 package com.qdlc.api.domain.entity;
 
-
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.Getter;
@@ -31,7 +30,5 @@ public class Session {
   @Column(updatable = false)
   private LocalDateTime createdAt;
 
-  @UpdateTimestamp
-  private LocalDateTime updatedAt;
-
+  @UpdateTimestamp private LocalDateTime updatedAt;
 }

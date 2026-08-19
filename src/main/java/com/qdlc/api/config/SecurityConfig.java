@@ -18,8 +18,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 /**
  * Security configuration for the TTRPG Booking App application.
  *
- * <p>Configures the Spring Security filter chain, CORS settings, session management,
- * and authentication provider.</p>
+ * <p>Configures the Spring Security filter chain, CORS settings, session management, and
+ * authentication provider.
  */
 @RequiredArgsConstructor
 @Configuration
@@ -31,8 +31,7 @@ public class SecurityConfig {
   /**
    * Configures the main security filter chain.
    *
-   * <p>Sets up CSRF, CORS, session management, request authorization,
-   * and the JWT filter.</p>
+   * <p>Sets up CSRF, CORS, session management, request authorization, and the JWT filter.
    *
    * @param http the HttpSecurity to configure
    * @return a configured SecurityFilterChain
@@ -40,18 +39,14 @@ public class SecurityConfig {
    */
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    http
-            .csrf(AbstractHttpConfigurer::disable)
-            .cors(cors ->
-                    cors.configurationSource(corsConfigurationSource()))
-            .sessionManagement(
-                    session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(
-                    auth -> auth
-                            .requestMatchers("/auth/**").permitAll()
-                            .anyRequest().authenticated())
-            .authenticationProvider(authenticationProvider)
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+    http.csrf(AbstractHttpConfigurer::disable)
+        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(
+            auth -> auth.requestMatchers("/auth/**").permitAll().anyRequest().authenticated())
+        .authenticationProvider(authenticationProvider)
+        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }
@@ -59,8 +54,7 @@ public class SecurityConfig {
   /**
    * Configures CORS for the application.
    *
-   * <p>Allows requests from localhost:4200 and standard HTTP
-   * methods with any headers.</p>
+   * <p>Allows requests from localhost:4200 and standard HTTP methods with any headers.
    *
    * @return a configured CorsConfigurationSource
    */
@@ -69,7 +63,7 @@ public class SecurityConfig {
     CorsConfiguration configuration = new CorsConfiguration();
     configuration.setAllowedOrigins(List.of("http://localhost:4200"));
     configuration.setAllowedMethods(
-            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"));
+        List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"));
     configuration.setAllowedHeaders(List.of("*"));
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

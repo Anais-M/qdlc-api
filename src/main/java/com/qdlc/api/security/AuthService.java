@@ -23,8 +23,9 @@ public class AuthService {
       throw new UserAlreadyExistsException("Email already used");
     }
 
-    User user = User.builder()
-            .fullName("test") //anais@TODO: replace this
+    User user =
+        User.builder()
+            .fullName("test") // anais@TODO: replace this
             .email(dto.email())
             .password(passwordEncoder.encode(dto.password()))
             .build();
@@ -34,17 +35,11 @@ public class AuthService {
   public User authenticate(LoginDto dto) {
     try {
       authenticationManager.authenticate(
-              new UsernamePasswordAuthenticationToken(
-                      dto.email(),
-                      dto.password()
-              )
-      );
+          new UsernamePasswordAuthenticationToken(dto.email(), dto.password()));
     } catch (AuthenticationException e) {
       throw new BadCredentialsException("Email ou mot de passe incorrect");
     }
 
-    return userRepository
-            .findByEmail(dto.email())
-            .orElseThrow();
+    return userRepository.findByEmail(dto.email()).orElseThrow();
   }
 }

@@ -20,28 +20,28 @@ public class JwtUtils {
 
   public String generateToken(UserDetails userDetails) {
     return Jwts.builder()
-            .setSubject(userDetails.getUsername())
-            .setIssuedAt(new Date())
-            .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
-            .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()), SignatureAlgorithm.HS256)
-            .compact();
+        .setSubject(userDetails.getUsername())
+        .setIssuedAt(new Date())
+        .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+        .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()), SignatureAlgorithm.HS256)
+        .compact();
   }
 
   public String getUsernameFromJwtToken(String token) {
     return Jwts.parserBuilder()
-            .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
-            .build()
-            .parseClaimsJws(token)
-            .getBody()
-            .getSubject();
+        .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
+        .build()
+        .parseClaimsJws(token)
+        .getBody()
+        .getSubject();
   }
 
   public boolean validateJwtToken(String authToken) {
     try {
       Jwts.parserBuilder()
-              .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
-              .build()
-              .parseClaimsJws(authToken);
+          .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
+          .build()
+          .parseClaimsJws(authToken);
       return true;
     } catch (JwtException | IllegalArgumentException e) {
       return false;
