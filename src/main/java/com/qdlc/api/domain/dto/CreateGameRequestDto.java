@@ -20,6 +20,7 @@ public record CreateGameRequestDto(
             max = GameRequestConstants.MAX_NAME_LENGTH,
             message = "Game name must be at most 100 characters")
         String name,
+    @NotNull(message = "Game needs associated game system") Long gameSystemId,
     @Size(
             max = GameRequestConstants.MAX_DESCRIPTION_LENGTH,
             message = "Description must be at most 500 characters")

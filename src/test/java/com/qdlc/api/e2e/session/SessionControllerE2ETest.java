@@ -11,6 +11,7 @@ import com.qdlc.api.e2e.game.support.GameTestData;
 import com.qdlc.api.e2e.session.support.SessionSteps;
 import com.qdlc.api.e2e.session.support.SessionTestData;
 import com.qdlc.api.repository.GameRepository;
+import com.qdlc.api.repository.GameSystemRepository;
 import com.qdlc.api.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,9 +22,11 @@ class SessionControllerE2ETest extends BaseE2ETest {
 
   @Autowired private UserRepository userRepository;
   @Autowired private GameRepository gameRepository;
+  @Autowired private GameSystemRepository gameSystemRepository;
 
   private GameSteps gameSteps;
   private SessionSteps sessionSteps;
+  private Long systemId;
 
   @BeforeEach
   void setup() {
@@ -31,6 +34,7 @@ class SessionControllerE2ETest extends BaseE2ETest {
     auth.signupAndLogin(AuthTestData.validSignup());
     gameSteps = new GameSteps(auth);
     sessionSteps = new SessionSteps(auth);
+    systemId = gameSystemRepository.findByName("Autre").orElseThrow().getId();
   }
 
   @AfterEach
@@ -87,7 +91,11 @@ class SessionControllerE2ETest extends BaseE2ETest {
   }
 
   private Integer createGame() {
-    return gameSteps.createGame(GameTestData.testGame()).statusCode(201).extract().path("id");
+    return gameSteps
+        .createGame(GameTestData.testGame(systemId))
+        .statusCode(201)
+        .extract()
+        .path("id");
   }
 
   private SessionSteps otherUserSessionSteps() {
