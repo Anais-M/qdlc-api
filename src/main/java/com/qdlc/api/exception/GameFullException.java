@@ -1,7 +1,9 @@
 package com.qdlc.api.exception;
 
-public class GameFullException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class GameFullException extends ApiException {
   public GameFullException(Long gameId) {
-    super("Game with ID full : " + gameId);
+    super(HttpStatus.CONFLICT, "Game with ID full : " + gameId);
   }
 }

@@ -1,7 +1,9 @@
 package com.qdlc.api.exception;
 
-public class GameSystemNotFoundException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class GameSystemNotFoundException extends ApiException {
   public GameSystemNotFoundException(Long gameId) {
-    super("Game system not found with ID : " + gameId);
+    super(HttpStatus.NOT_FOUND, "Game system not found with ID : " + gameId);
   }
 }

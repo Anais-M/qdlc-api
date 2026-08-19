@@ -13,9 +13,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST controller for player registrations to a game. Registrations are a nested resource under a
- * game ({@code /games/{gameId}/registrations}) but own their lifecycle, hence a dedicated
- * controller (same rationale as {@code SessionController}).
+ * REST controller for player registrations to a game.
  */
 @Slf4j
 @AllArgsConstructor

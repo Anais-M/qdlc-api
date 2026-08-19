@@ -1,7 +1,9 @@
 package com.qdlc.api.exception;
 
-public class AlreadyRegisteredException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class AlreadyRegisteredException extends ApiException {
   public AlreadyRegisteredException(Long gameId, Integer userId) {
-    super("User " + userId + " is already registered for game " + gameId);
+    super(HttpStatus.CONFLICT, "User " + userId + " is already registered for game " + gameId);
   }
 }

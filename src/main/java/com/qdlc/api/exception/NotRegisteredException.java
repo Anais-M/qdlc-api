@@ -1,7 +1,10 @@
 package com.qdlc.api.exception;
 
-public class NotRegisteredException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class NotRegisteredException extends ApiException {
   public NotRegisteredException(Long gameId, Integer userId) {
-    super("User " + userId + " has no active registration for game " + gameId);
+    super(
+        HttpStatus.NOT_FOUND, "User " + userId + " has no active registration for game " + gameId);
   }
 }
