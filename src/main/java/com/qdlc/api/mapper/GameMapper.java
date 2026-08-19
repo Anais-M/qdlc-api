@@ -14,6 +14,7 @@ public interface GameMapper {
 
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "gameMaster", ignore = true)
+  @Mapping(target = "gameSystem", ignore = true)
   @Mapping(target = "status", ignore = true)
   @Mapping(target = "players", ignore = true)
   @Mapping(target = "sessions", ignore = true)

@@ -1,6 +1,6 @@
 package com.qdlc.api.e2e.game;
 
-import static com.qdlc.api.e2e.assertion.RecursiveComparisonHelper.withoutId;
+import static com.qdlc.api.e2e.assertion.RecursiveComparisonHelper.withoutIdAndGameSystem;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.qdlc.api.e2e.BaseE2ETest;
@@ -10,6 +10,7 @@ import com.qdlc.api.e2e.game.dto.GameResponse;
 import com.qdlc.api.e2e.game.support.GameSteps;
 import com.qdlc.api.e2e.game.support.GameTestData;
 import com.qdlc.api.repository.GameRepository;
+import com.qdlc.api.repository.GameSystemRepository;
 import com.qdlc.api.repository.UserRepository;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -22,13 +23,18 @@ class GameControllerE2ETest extends BaseE2ETest {
 
   @Autowired private GameRepository gameRepository;
 
+  @Autowired private GameSystemRepository gameSystemRepository;
+
   private GameSteps gameSteps;
+
+  private Long systemId;
 
   @BeforeEach
   void setup() {
     AuthSteps auth = new AuthSteps();
     auth.signupAndLogin(AuthTestData.validSignup());
     gameSteps = new GameSteps(auth);
+    systemId = gameSystemRepository.findByName("Autre").orElseThrow().getId();
   }
 
   @AfterEach
@@ -41,18 +47,20 @@ class GameControllerE2ETest extends BaseE2ETest {
   void shouldCreateGame() {
     GameResponse response =
         gameSteps
-            .createGame(GameTestData.testGame())
+            .createGame(GameTestData.testGame(systemId))
             .statusCode(201)
             .extract()
             .as(GameResponse.class);
 
     assertThat(response.id()).isNotNull();
-    assertThat(response).usingRecursiveComparison(withoutId()).isEqualTo(GameTestData.testGame());
+    assertThat(response)
+        .usingRecursiveComparison(withoutIdAndGameSystem())
+        .isEqualTo(GameTestData.testGame(systemId));
   }
 
   @Test
   void shouldFailCreateGameWithoutAuth() {
-    gameSteps.tryCreateGameWithoutAuth(GameTestData.testGame()).statusCode(403);
+    gameSteps.tryCreateGameWithoutAuth(GameTestData.testGame(systemId)).statusCode(403);
   }
 
   @Test
@@ -63,7 +71,7 @@ class GameControllerE2ETest extends BaseE2ETest {
   @Test
   void shouldGetAllGames() {
     // Create a game first
-    gameSteps.createGame(GameTestData.testGame()).statusCode(201);
+    gameSteps.createGame(GameTestData.testGame(systemId)).statusCode(201);
     // Get all games
     List<GameResponse> games =
         gameSteps
@@ -79,14 +87,18 @@ class GameControllerE2ETest extends BaseE2ETest {
         .anySatisfy(
             game ->
                 assertThat(game)
-                    .usingRecursiveComparison(withoutId())
-                    .isEqualTo(GameTestData.testGame()));
+                    .usingRecursiveComparison(withoutIdAndGameSystem())
+                    .isEqualTo(GameTestData.testGame(systemId)));
   }
 
   @Test
   void shouldGetGameById() {
     Integer gameId =
-        gameSteps.createGame(GameTestData.specificGame()).statusCode(201).extract().path("id");
+        gameSteps
+            .createGame(GameTestData.specificGame(systemId))
+            .statusCode(201)
+            .extract()
+            .path("id");
 
     GameResponse response =
         gameSteps.getGame(gameId).statusCode(200).extract().as(GameResponse.class);
@@ -94,8 +106,8 @@ class GameControllerE2ETest extends BaseE2ETest {
     assertThat(response.id()).isEqualTo(gameId);
 
     assertThat(response)
-        .usingRecursiveComparison(withoutId())
-        .isEqualTo(GameTestData.specificGame());
+        .usingRecursiveComparison(withoutIdAndGameSystem())
+        .isEqualTo(GameTestData.specificGame(systemId));
   }
 
   @Test
@@ -107,11 +119,15 @@ class GameControllerE2ETest extends BaseE2ETest {
   void shouldUpdateGame() {
     // Create a game first
     Integer gameId =
-        gameSteps.createGame(GameTestData.originalGame()).statusCode(201).extract().path("id");
+        gameSteps
+            .createGame(GameTestData.originalGame(systemId))
+            .statusCode(201)
+            .extract()
+            .path("id");
 
     GameResponse response =
         gameSteps
-            .updateGame(gameId, GameTestData.updatedGame())
+            .updateGame(gameId, GameTestData.updatedGame(systemId))
             .statusCode(200)
             .extract()
             .as(GameResponse.class);
@@ -119,20 +135,24 @@ class GameControllerE2ETest extends BaseE2ETest {
     assertThat(response.id()).isEqualTo(gameId);
 
     assertThat(response)
-        .usingRecursiveComparison(withoutId())
-        .isEqualTo(GameTestData.updatedGame());
+        .usingRecursiveComparison(withoutIdAndGameSystem())
+        .isEqualTo(GameTestData.updatedGame(systemId));
   }
 
   @Test
   void shouldFailUpdateGameWithoutAuth() {
-    gameSteps.tryUpdateGameWithoutAuth(1, GameTestData.testGame()).statusCode(403);
+    gameSteps.tryUpdateGameWithoutAuth(1, GameTestData.testGame(systemId)).statusCode(403);
   }
 
   @Test
   void shouldDeleteGame() {
     // Create a game first
     Integer gameId =
-        gameSteps.createGame(GameTestData.originalGame()).statusCode(201).extract().path("id");
+        gameSteps
+            .createGame(GameTestData.originalGame(systemId))
+            .statusCode(201)
+            .extract()
+            .path("id");
     // Delete the game
     gameSteps.deleteGame(gameId).statusCode(200);
     // Verify it's deleted
@@ -142,24 +162,32 @@ class GameControllerE2ETest extends BaseE2ETest {
   @Test
   void shouldFailUpdateGameCreatedByOtherUser() {
     Integer gameId =
-        gameSteps.createGame(GameTestData.originalGame()).statusCode(201).extract().path("id");
+        gameSteps
+            .createGame(GameTestData.originalGame(systemId))
+            .statusCode(201)
+            .extract()
+            .path("id");
 
     GameSteps otherUserSteps = otherUserSteps();
 
-    otherUserSteps.updateGame(gameId, GameTestData.updatedGame()).statusCode(403);
+    otherUserSteps.updateGame(gameId, GameTestData.updatedGame(systemId)).statusCode(403);
 
     // The game must remain unchanged for its owner
     GameResponse response =
         gameSteps.getGame(gameId).statusCode(200).extract().as(GameResponse.class);
     assertThat(response)
-        .usingRecursiveComparison(withoutId())
-        .isEqualTo(GameTestData.originalGame());
+        .usingRecursiveComparison(withoutIdAndGameSystem())
+        .isEqualTo(GameTestData.originalGame(systemId));
   }
 
   @Test
   void shouldFailDeleteGameCreatedByOtherUser() {
     Integer gameId =
-        gameSteps.createGame(GameTestData.originalGame()).statusCode(201).extract().path("id");
+        gameSteps
+            .createGame(GameTestData.originalGame(systemId))
+            .statusCode(201)
+            .extract()
+            .path("id");
 
     GameSteps otherUserSteps = otherUserSteps();
 

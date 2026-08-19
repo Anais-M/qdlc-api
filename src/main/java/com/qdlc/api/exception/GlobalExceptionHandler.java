@@ -32,6 +32,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
   }
 
+  @ExceptionHandler(GameSystemNotFoundException.class)
+  public ProblemDetail handleGameNotFound(GameSystemNotFoundException ex) {
+    log.warn("Game system not found: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+  }
+
   @ExceptionHandler(InvalidSessionException.class)
   public ProblemDetail handleInvalidSession(InvalidSessionException ex) {
     log.warn("Invalid session: {}", ex.getMessage());

@@ -4,4 +4,8 @@ import com.qdlc.api.domain.dto.SessionDto;
 import java.util.List;
 
 public record GameRequest(
-    String name, String description, Integer nbPlayers, List<SessionDto> sessions) {}
+    String name,
+    Long gameSystemId,
+    String description,
+    Integer nbPlayers,
+    List<SessionDto> sessions) {}

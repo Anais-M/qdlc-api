@@ -31,6 +31,10 @@ public class Game {
   @Column(nullable = false)
   private Integer nbPlayers;
 
+  @ManyToOne
+  @JoinColumn(nullable = false)
+  private GameSystem gameSystem;
+
   @Builder.Default
   @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Session> sessions = new ArrayList<>();
@@ -58,12 +62,14 @@ public class Game {
 
   @UpdateTimestamp private LocalDateTime updatedAt;
 
-  public static Game create(String name, String description, Integer nbPlayers, User gameMaster) {
+  public static Game create(
+      String name, String description, Integer nbPlayers, User gameMaster, GameSystem gameSystem) {
     return Game.builder()
         .name(name)
         .description(description)
         .nbPlayers(nbPlayers)
         .gameMaster(gameMaster)
+        .gameSystem(gameSystem)
         .build();
   }
 

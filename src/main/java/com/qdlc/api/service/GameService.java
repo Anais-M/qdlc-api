@@ -4,11 +4,14 @@ import com.qdlc.api.domain.dto.CreateGameRequestDto;
 import com.qdlc.api.domain.dto.GameResponseDto;
 import com.qdlc.api.domain.dto.UpdateGameRequestDto;
 import com.qdlc.api.domain.entity.Game;
+import com.qdlc.api.domain.entity.GameSystem;
 import com.qdlc.api.domain.entity.User;
 import com.qdlc.api.exception.GameNotFoundException;
+import com.qdlc.api.exception.GameSystemNotFoundException;
 import com.qdlc.api.mapper.GameMapper;
 import com.qdlc.api.mapper.SessionMapper;
 import com.qdlc.api.repository.GameRepository;
+import com.qdlc.api.repository.GameSystemRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class GameService {
   private final GameRepository gameRepository;
+  private final GameSystemRepository gameSystemRepository;
   private final GameMapper gameMapper;
   private final SessionMapper sessionMapper;
 
@@ -50,8 +54,13 @@ public class GameService {
   @Transactional
   public GameResponseDto createGame(CreateGameRequestDto gameDto, User gameMaster) {
     log.info("Creating game: {}", gameDto);
+    GameSystem system =
+        gameSystemRepository
+            .findById(gameDto.gameSystemId())
+            .orElseThrow(() -> new GameSystemNotFoundException(gameDto.gameSystemId()));
+
     Game entity =
-        Game.create(gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster);
+        Game.create(gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster, system);
 
     if (gameDto.sessions() != null) {
       gameDto.sessions().forEach(dto -> entity.addSession(sessionMapper.toEntity(dto)));

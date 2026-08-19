@@ -16,4 +16,9 @@ import lombok.Builder;
  */
 @Builder
 public record GameResponseDto(
-    Long id, String name, String description, Integer nbPlayers, List<SessionDto> sessions) {}
+    Long id,
+    String name,
+    String description,
+    Integer nbPlayers,
+    List<SessionDto> sessions,
+    GameSystemDto gameSystem) {}

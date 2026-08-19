@@ -1,8 +1,10 @@
 package com.qdlc.api.config;
 
 import com.qdlc.api.domain.entity.Game;
+import com.qdlc.api.domain.entity.GameSystem;
 import com.qdlc.api.domain.entity.User;
 import com.qdlc.api.repository.GameRepository;
+import com.qdlc.api.repository.GameSystemRepository;
 import com.qdlc.api.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,7 @@ public class DevDataSeeder {
 
   private final UserRepository userRepository;
   private final GameRepository gameRepository;
+  private final GameSystemRepository gameSystemRepository;
   private final PasswordEncoder passwordEncoder;
 
   @Bean
@@ -37,6 +40,11 @@ public class DevDataSeeder {
         return;
       }
       User gameMaster = getOrCreateGameMaster();
+      GameSystem system =
+          gameSystemRepository
+              .findByName("Autre")
+              .orElseThrow(() -> new IllegalStateException("Seed 'Autre' manquant"));
+
       List<Game> games = new ArrayList<>();
       for (int i = 1; i <= GAME_COUNT; i++) {
         games.add(
@@ -45,6 +53,7 @@ public class DevDataSeeder {
                 .description("Jeu de démo n°" + i)
                 .nbPlayers(2 + (i % 5))
                 .gameMaster(gameMaster)
+                .gameSystem(system)
                 .build());
       }
       gameRepository.saveAll(games);
