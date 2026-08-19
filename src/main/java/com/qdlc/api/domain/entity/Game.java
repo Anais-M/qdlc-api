@@ -1,5 +1,8 @@
 package com.qdlc.api.domain.entity;
 
+import com.qdlc.api.exception.AlreadyRegisteredException;
+import com.qdlc.api.exception.GameFullException;
+import com.qdlc.api.exception.GameNotAvailableException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -43,13 +46,8 @@ public class Game {
   @JoinColumn(nullable = false)
   private User gameMaster;
 
-  @Builder.Default
-  @ManyToMany
-  @JoinTable(
-      name = "user_game",
-      joinColumns = @JoinColumn(name = "game_id"),
-      inverseJoinColumns = @JoinColumn(name = "user_id"))
-  private List<User> players = new ArrayList<>();
+  @OneToMany(mappedBy = "game")
+  private List<Registration> registrations = new ArrayList<>();
 
   @Enumerated(EnumType.STRING)
   @Builder.Default
@@ -79,7 +77,7 @@ public class Game {
   }
 
   public boolean hasPlayers() {
-    return !players.isEmpty();
+    return !registrations.isEmpty();
   }
 
   /** Returns true when the given user is this game's game master. */
@@ -91,16 +89,23 @@ public class Game {
     this.status = GameStatus.CANCELLED;
   }
 
-  public void registerPlayer(User player) {
-    /* if (deleted) {
-      throw new GameNotAvailableException("Cette partie n'existe plus");
+  /**
+   * @param player the user attempting to register
+   * @param approvedCount confirmed seats already taken
+   * @param alreadyRegistered whether the player already holds an active registration
+   * @return a new registration in {@code PENDING} status (not yet persisted)
+   */
+  public Registration registerPlayer(User player, long approvedCount, boolean alreadyRegistered) {
+    if (this.status != GameStatus.OPEN) {
+      throw new GameNotAvailableException(id);
     }
-    if (players.size() >= nbPlayers) {
-      throw new GameFullException("Cette partie est complète");
+    if (approvedCount >= nbPlayers) {
+      throw new GameFullException(id);
     }
-    if (players.contains(player)) {
-      throw new AlreadyRegisteredException("Vous êtes déjà inscrit");
-    }*/
-    players.add(player);
+    if (alreadyRegistered) {
+      throw new AlreadyRegisteredException(id, player.getId());
+    }
+    // new registration starts as PENDING (default), awaiting GM/admin approval
+    return Registration.builder().player(player).game(this).build();
   }
 }

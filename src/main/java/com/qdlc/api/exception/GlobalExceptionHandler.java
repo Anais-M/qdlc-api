@@ -44,6 +44,30 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
   }
 
+  @ExceptionHandler(NotRegisteredException.class)
+  public ProblemDetail handleNotRegistered(NotRegisteredException ex) {
+    log.warn("Registration not found: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+  }
+
+  @ExceptionHandler(GameNotAvailableException.class)
+  public ProblemDetail handleGameNotAvailable(GameNotAvailableException ex) {
+    log.warn("Game not available for registration: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+  }
+
+  @ExceptionHandler(GameFullException.class)
+  public ProblemDetail handleGameFull(GameFullException ex) {
+    log.warn("Game full: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+  }
+
+  @ExceptionHandler(AlreadyRegisteredException.class)
+  public ProblemDetail handleAlreadyRegistered(AlreadyRegisteredException ex) {
+    log.warn("Already registered: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+  }
+
   @ExceptionHandler(UserAlreadyExistsException.class)
   public ProblemDetail handleUserAlreadyExists(UserAlreadyExistsException ex) {
     log.warn("User already exists: {}", ex.getMessage());

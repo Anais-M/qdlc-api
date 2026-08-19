@@ -45,10 +45,6 @@ public class User implements UserDetails {
   @OneToMany(mappedBy = "gameMaster")
   private List<Game> gamesMastered = new ArrayList<>();
 
-  @Builder.Default
-  @ManyToMany(mappedBy = "players")
-  private List<Game> games = new ArrayList<>();
-
   // Security
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
