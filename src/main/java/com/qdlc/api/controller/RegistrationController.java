@@ -12,9 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * REST controller for player registrations to a game.
- */
+/** REST controller for player registrations to a game. */
 @Slf4j
 @AllArgsConstructor
 @RestController

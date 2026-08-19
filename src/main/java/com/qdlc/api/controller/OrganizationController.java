@@ -1,0 +1,47 @@
+package com.qdlc.api.controller;
+
+import com.qdlc.api.domain.dto.CreateOrganizationRequestDto;
+import com.qdlc.api.domain.dto.OrganizationResponseDto;
+import com.qdlc.api.service.OrganizationService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** REST controller for organizations (the multi-tenant unit). */
+@Slf4j
+@AllArgsConstructor
+@RestController
+@RequestMapping("/organizations")
+public class OrganizationController {
+
+  private final OrganizationService organizationService;
+
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public OrganizationResponseDto create(
+      final @RequestBody @Valid CreateOrganizationRequestDto dto) {
+    log.info("POST /api/organizations called with {}", dto.name());
+    return organizationService.create(dto);
+  }
+
+  @GetMapping("/{id}")
+  public OrganizationResponseDto get(final @PathVariable Long id) {
+    log.info("GET /api/organizations/{} called", id);
+    return organizationService.get(id);
+  }
+
+  @GetMapping
+  public List<OrganizationResponseDto> getAll() {
+    log.info("GET /api/organizations called");
+    return organizationService.getAll();
+  }
+}

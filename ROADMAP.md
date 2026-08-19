@@ -3,29 +3,7 @@
 Plateforme de réservation de parties de jeu de rôle sur table, à destination 
 d'**associations** et de **conventions**. Parties **gratuites**
 
-
 ---
-
-## État actuel (socle)
-
-- `User` (auth JWT), `Game` (partie), `Session`, `GameSystem` (référentiel de JDR).
-- CRUD des parties + pagination, création de sessions (avec validation date future).
-- Ownership sur les parties (`Game.isOwnedBy`), gestion d'erreurs RFC 9457 (ProblemDetail).
-- Cycle de vie partiel : `GameStatus` = `OPEN` / `CANCELLED` / `DRAFT`.
-- Migrations Flyway (`V1`→`V3`), tests E2E (Testcontainers), Spotless + Checkstyle.
-
----
-
-## Phase 0 — Cœur « réservation » (mono-asso, immédiat)
-
-Ne dépend pas des associations. C'est la priorité : le verbe « réserver » est encore stubbé.
-
-- [ ] **Inscription d'un joueur** à une partie (`gameSignup` / `Game.registerPlayer`) :
-      règles déjà écrites en commentaire à activer.
-  - refuser si partie **annulée**, **complète** (`players.size() >= nbPlayers`), ou **déjà inscrit**.
-- [ ] **Désinscription** (un joueur quitte une partie).
-- [ ] Tests E2E : 201 inscription, 409/400 complet, doublon, annulée.
-- [ ] *(plus tard)* **Liste d'attente** quand la partie est complète.
 
 ## Phase 1 — Multi-tenant : associations & rôles
 
