@@ -10,7 +10,6 @@ import com.qdlc.api.mapper.GameMapper;
 import com.qdlc.api.mapper.SessionMapper;
 import com.qdlc.api.repository.GameRepository;
 import com.qdlc.api.repository.GameSystemRepository;
-import com.qdlc.api.repository.RegistrationRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -25,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class GameService {
   private final GameRepository gameRepository;
   private final GameSystemRepository gameSystemRepository;
-  private final RegistrationRepository registrationRepository;
   private final GameMapper gameMapper;
   private final SessionMapper sessionMapper;
 

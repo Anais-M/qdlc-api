@@ -1,5 +1,6 @@
 package com.qdlc.api.domain.entity;
 
+import com.qdlc.api.exception.InvalidMembershipStatusException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -53,5 +54,37 @@ public class Membership {
   /** Grants a role to this membership, recording who granted it. */
   public void grantRole(OrganizationRole role, User grantedBy) {
     roles.add(MembershipRole.builder().membership(this).role(role).grantedBy(grantedBy).build());
+  }
+
+  /** Creates a pending membership request, granting the baseline {@code MEMBER} role. */
+  public static Membership request(User user, Organization organization) {
+    Membership membership = Membership.builder().user(user).organization(organization).build();
+    membership.grantRole(OrganizationRole.MEMBER, null);
+    return membership;
+  }
+
+  /** Approves the request: PENDING/ACTIVE -> ACTIVE. */
+  public void approve(User by) {
+    changeStatus(MembershipStatus.ACTIVE, null, by);
+  }
+
+  /** Revokes the membership with a reason: PENDING/ACTIVE -> REVOKED. */
+  public void revoke(String reason, User by) {
+    changeStatus(MembershipStatus.REVOKED, reason, by);
+  }
+
+  /** The member cancels their own membership: PENDING/ACTIVE -> CANCELLED. */
+  public void cancel(User by) {
+    changeStatus(MembershipStatus.CANCELLED, null, by);
+  }
+
+  private void changeStatus(MembershipStatus newStatus, String reason, User by) {
+    if (status == MembershipStatus.REVOKED || status == MembershipStatus.CANCELLED) {
+      throw new InvalidMembershipStatusException(id, status);
+    }
+    this.status = newStatus;
+    this.statusReason = reason;
+    this.statusChangedBy = by;
+    this.statusChangedAt = LocalDateTime.now();
   }
 }
