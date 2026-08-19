@@ -10,7 +10,7 @@ d'**associations** et de **conventions**. Parties **gratuites**
 **Étape structurante.** Pose la frontière multi-organisations. Coûteux à rétro-installer,
 donc à concevoir proprement.
 
-- [ ] Entité **`Association`** (l'organisation / tenant).
+- [X] Entité **`Association`** (l'organisation / tenant).
 - [ ] Entité **`Membership`** (User ↔ Association) — **un user peut appartenir à plusieurs assos**.
   - porte un **ensemble de rôles** cumulables : `Set<AssociationRole>` = `{ADMIN, GAME_MASTER, MEMBER}`.
   - `MEMBER` = socle implicite ; `ADMIN` / `GAME_MASTER` = additifs.
