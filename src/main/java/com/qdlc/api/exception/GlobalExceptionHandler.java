@@ -26,28 +26,11 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-  @ExceptionHandler(GameNotFoundException.class)
-  public ProblemDetail handleGameNotFound(GameNotFoundException ex) {
-    log.warn("Game not found: {}", ex.getMessage());
-    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-  }
-
-  @ExceptionHandler(GameSystemNotFoundException.class)
-  public ProblemDetail handleGameNotFound(GameSystemNotFoundException ex) {
-    log.warn("Game system not found: {}", ex.getMessage());
-    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-  }
-
-  @ExceptionHandler(InvalidSessionException.class)
-  public ProblemDetail handleInvalidSession(InvalidSessionException ex) {
-    log.warn("Invalid session: {}", ex.getMessage());
-    return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-  }
-
-  @ExceptionHandler(UserAlreadyExistsException.class)
-  public ProblemDetail handleUserAlreadyExists(UserAlreadyExistsException ex) {
-    log.warn("User already exists: {}", ex.getMessage());
-    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+  /** Single handler for all domain exceptions: each one carries the status it maps to. */
+  @ExceptionHandler(ApiException.class)
+  public ProblemDetail handleApi(ApiException ex) {
+    log.warn("{}: {}", ex.getClass().getSimpleName(), ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
   }
 
   @ExceptionHandler(BadCredentialsException.class)

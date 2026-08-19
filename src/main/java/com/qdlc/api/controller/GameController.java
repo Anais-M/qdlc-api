@@ -70,12 +70,6 @@ public class GameController {
     return gameService.getGame(gameId);
   }
 
-  @PostMapping("/{gameId}/signup")
-  public void gameSignup(final @PathVariable Long gameId) {
-    var currentUser = authUtils.getCurrentUser();
-    gameService.signup(currentUser, gameId);
-  }
-
   /**
    * Creates a new game.
    *

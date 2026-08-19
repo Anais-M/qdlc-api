@@ -6,12 +6,11 @@ import com.qdlc.api.domain.dto.UpdateGameRequestDto;
 import com.qdlc.api.domain.entity.Game;
 import com.qdlc.api.domain.entity.GameSystem;
 import com.qdlc.api.domain.entity.User;
-import com.qdlc.api.exception.GameNotFoundException;
-import com.qdlc.api.exception.GameSystemNotFoundException;
 import com.qdlc.api.mapper.GameMapper;
 import com.qdlc.api.mapper.SessionMapper;
 import com.qdlc.api.repository.GameRepository;
 import com.qdlc.api.repository.GameSystemRepository;
+import com.qdlc.api.repository.RegistrationRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -26,15 +25,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class GameService {
   private final GameRepository gameRepository;
   private final GameSystemRepository gameSystemRepository;
+  private final RegistrationRepository registrationRepository;
   private final GameMapper gameMapper;
   private final SessionMapper sessionMapper;
 
-  private Game getGameById(Long id) {
-    return gameRepository.findById(id).orElseThrow(() -> new GameNotFoundException(id));
-  }
-
   private Game getOwnedGameById(Long id, User currentUser) {
-    Game game = getGameById(id);
+    Game game = gameRepository.getByIdOrThrow(id);
     if (!game.isOwnedBy(currentUser)) {
       throw new AccessDeniedException("You are not allowed to modify this game");
     }
@@ -48,16 +44,13 @@ public class GameService {
 
   public GameResponseDto getGame(Long id) {
     log.info("Fetching game with ID {}", id);
-    return gameMapper.toDto(getGameById(id));
+    return gameMapper.toDto(gameRepository.getByIdOrThrow(id));
   }
 
   @Transactional
   public GameResponseDto createGame(CreateGameRequestDto gameDto, User gameMaster) {
     log.info("Creating game: {}", gameDto);
-    GameSystem system =
-        gameSystemRepository
-            .findById(gameDto.gameSystemId())
-            .orElseThrow(() -> new GameSystemNotFoundException(gameDto.gameSystemId()));
+    GameSystem system = gameSystemRepository.getByIdOrThrow(gameDto.gameSystemId());
 
     Game entity =
         Game.create(gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster, system);
@@ -93,11 +86,5 @@ public class GameService {
     } else {
       gameRepository.delete(game);
     }
-  }
-
-  @Transactional
-  public void signup(User player, Long gameId) {
-    Game game = getGameById(gameId);
-    game.registerPlayer(player);
   }
 }
