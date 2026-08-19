@@ -31,7 +31,7 @@ public class GameService {
 
   private Game getOwnedGameById(Long id, User currentUser) {
     Game game = getGameById(id);
-    if (!game.getGameMaster().getId().equals(currentUser.getId())) {
+    if (!game.isOwnedBy(currentUser)) {
       throw new AccessDeniedException("You are not allowed to modify this game");
     }
     return game;

@@ -32,6 +32,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
   }
 
+  @ExceptionHandler(InvalidSessionException.class)
+  public ProblemDetail handleInvalidSession(InvalidSessionException ex) {
+    log.warn("Invalid session: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+  }
+
   @ExceptionHandler(UserAlreadyExistsException.class)
   public ProblemDetail handleUserAlreadyExists(UserAlreadyExistsException ex) {
     log.warn("User already exists: {}", ex.getMessage());

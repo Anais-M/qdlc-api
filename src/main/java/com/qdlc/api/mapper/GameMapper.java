@@ -7,15 +7,17 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring")
+@Mapper(config = CentralMapperConfig.class)
 public interface GameMapper {
 
   GameResponseDto toDto(Game game);
 
+  @Mapping(target = "id", ignore = true)
   @Mapping(target = "gameMaster", ignore = true)
   @Mapping(target = "status", ignore = true)
   @Mapping(target = "players", ignore = true)
   @Mapping(target = "sessions", ignore = true)
-  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "createdAt", ignore = true)
+  @Mapping(target = "updatedAt", ignore = true)
   void update(UpdateGameRequestDto updateGameDto, @MappingTarget Game game);
 }

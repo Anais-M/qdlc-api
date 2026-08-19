@@ -76,6 +76,11 @@ public class Game {
     return !players.isEmpty();
   }
 
+  /** Returns true when the given user is this game's game master. */
+  public boolean isOwnedBy(User user) {
+    return gameMaster.getId().equals(user.getId());
+  }
+
   public void cancel() {
     this.status = GameStatus.CANCELLED;
   }
