@@ -1,8 +1,0 @@
-package com.qdlc.api.domain.entity;
-
-public enum MembershipStatus {
-  PENDING, // created, pending approval or rejection
-  ACTIVE, // GM or Admin approved
-  REVOKED, // GM or Admin rejected
-  CANCELLED, // user cancels
-}

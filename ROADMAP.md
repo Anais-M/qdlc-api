@@ -11,7 +11,7 @@ d'**associations** et de **conventions**. Parties **gratuites**
 donc à concevoir proprement.
 
 - [X] Entité **`Association`** (l'organisation / tenant).
-- [ ] Entité **`Membership`** (User ↔ Association) — **un user peut appartenir à plusieurs assos**.
+- [X] Entité **`Membership`** (User ↔ Association) — **un user peut appartenir à plusieurs assos**.
   - porte un **ensemble de rôles** cumulables : `Set<AssociationRole>` = `{ADMIN, GAME_MASTER, MEMBER}`.
   - `MEMBER` = socle implicite ; `ADMIN` / `GAME_MASTER` = additifs.
 - [ ] **Visibilité de partie** : `Game` appartient à une asso **ou** est **PUBLIQUE**

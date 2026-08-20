@@ -2,18 +2,18 @@ package com.qdlc.api.e2e.membership;
 
 import static org.hamcrest.Matchers.equalTo;
 
-import com.qdlc.api.domain.entity.Membership;
-import com.qdlc.api.domain.entity.MembershipStatus;
-import com.qdlc.api.domain.entity.Organization;
-import com.qdlc.api.domain.entity.OrganizationRole;
-import com.qdlc.api.domain.entity.User;
+import com.qdlc.api.organisation.domain.Membership;
+import com.qdlc.api.organisation.domain.MembershipStatus;
+import com.qdlc.api.organisation.domain.Organization;
+import com.qdlc.api.organisation.domain.OrganizationRole;
+import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.e2e.BaseE2ETest;
 import com.qdlc.api.e2e.auth.dto.SignupRequest;
 import com.qdlc.api.e2e.auth.support.AuthSteps;
 import com.qdlc.api.e2e.membership.support.MembershipSteps;
-import com.qdlc.api.repository.MembershipRepository;
-import com.qdlc.api.repository.OrganizationRepository;
-import com.qdlc.api.repository.UserRepository;
+import com.qdlc.api.organisation.domain.MembershipRepository;
+import com.qdlc.api.organisation.domain.OrganizationRepository;
+import com.qdlc.api.identity.domain.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

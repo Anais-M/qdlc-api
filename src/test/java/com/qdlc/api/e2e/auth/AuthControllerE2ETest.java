@@ -7,7 +7,7 @@ import com.qdlc.api.e2e.auth.dto.LoginResponse;
 import com.qdlc.api.e2e.auth.dto.SignupResponse;
 import com.qdlc.api.e2e.auth.support.AuthSteps;
 import com.qdlc.api.e2e.auth.support.AuthTestData;
-import com.qdlc.api.repository.UserRepository;
+import com.qdlc.api.identity.domain.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

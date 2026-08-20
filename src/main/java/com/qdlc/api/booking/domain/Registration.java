@@ -1,0 +1,44 @@
+package com.qdlc.api.booking.domain;
+import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.tabletop.domain.Game;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+public class Registration {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @ManyToOne
+  @JoinColumn(nullable = false)
+  private User player;
+
+  @ManyToOne
+  @JoinColumn(nullable = false)
+  private Game game;
+
+  @Enumerated(EnumType.STRING)
+  @Builder.Default
+  @Column(nullable = false, length = 20)
+  private RegistrationStatus status = RegistrationStatus.PENDING;
+
+  @CreationTimestamp
+  @Column(updatable = false)
+  private LocalDateTime createdAt;
+
+  @UpdateTimestamp private LocalDateTime updatedAt;
+
+  public void cancel() {
+    this.status = RegistrationStatus.CANCELLED;
+  }
+}
