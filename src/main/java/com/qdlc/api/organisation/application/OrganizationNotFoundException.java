@@ -1,6 +1,6 @@
 package com.qdlc.api.organisation.application;
-import com.qdlc.api.shared.error.ApiException;
 
+import com.qdlc.api.shared.error.ApiException;
 import org.springframework.http.HttpStatus;
 
 public class OrganizationNotFoundException extends ApiException {

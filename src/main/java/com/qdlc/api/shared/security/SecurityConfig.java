@@ -1,6 +1,5 @@
 package com.qdlc.api.shared.security;
 
-import com.qdlc.api.shared.security.JwtAuthFilter;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

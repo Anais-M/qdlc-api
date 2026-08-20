@@ -1,8 +1,7 @@
 package com.qdlc.api.shared.security;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-
 import java.lang.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 /*
  * reference: https://docs.spring.io/spring-security/reference/servlet/integrations/mvc.html

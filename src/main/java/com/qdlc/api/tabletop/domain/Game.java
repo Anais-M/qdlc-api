@@ -1,8 +1,9 @@
 package com.qdlc.api.tabletop.domain;
-import com.qdlc.api.booking.domain.Registration;
-import com.qdlc.api.identity.domain.User;
 
 import com.qdlc.api.booking.application.AlreadyRegisteredException;
+import com.qdlc.api.booking.domain.Registration;
+import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.tabletop.application.GameFullException;
 import com.qdlc.api.tabletop.application.GameNotAvailableException;
 import jakarta.persistence.*;
@@ -44,6 +45,8 @@ public class Game {
   @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Session> sessions = new ArrayList<>();
 
+  @ManyToOne private Organization organization;
+
   @ManyToOne
   @JoinColumn(nullable = false)
   private User gameMaster;
@@ -70,6 +73,23 @@ public class Game {
         .nbPlayers(nbPlayers)
         .gameMaster(gameMaster)
         .gameSystem(gameSystem)
+        .build();
+  }
+
+  public static Game create(
+      String name,
+      String description,
+      Integer nbPlayers,
+      User gameMaster,
+      GameSystem gameSystem,
+      Organization organization) {
+    return Game.builder()
+        .name(name)
+        .description(description)
+        .nbPlayers(nbPlayers)
+        .gameMaster(gameMaster)
+        .gameSystem(gameSystem)
+        .organization(organization)
         .build();
   }
 

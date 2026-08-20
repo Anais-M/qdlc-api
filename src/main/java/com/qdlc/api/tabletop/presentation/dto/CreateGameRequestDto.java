@@ -28,6 +28,7 @@ public record CreateGameRequestDto(
     @NotNull(message = "Number of players is required")
         @Positive(message = "Number of players must be positive")
         Integer nbPlayers,
+    Long organizationId,
     List<SessionDto> sessions) {
   /** Constants. */
   public static final class GameRequestConstants {

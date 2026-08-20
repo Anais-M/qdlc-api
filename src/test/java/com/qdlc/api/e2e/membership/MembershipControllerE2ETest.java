@@ -2,18 +2,18 @@ package com.qdlc.api.e2e.membership;
 
 import static org.hamcrest.Matchers.equalTo;
 
-import com.qdlc.api.organisation.domain.Membership;
-import com.qdlc.api.organisation.domain.MembershipStatus;
-import com.qdlc.api.organisation.domain.Organization;
-import com.qdlc.api.organisation.domain.OrganizationRole;
-import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.e2e.BaseE2ETest;
 import com.qdlc.api.e2e.auth.dto.SignupRequest;
 import com.qdlc.api.e2e.auth.support.AuthSteps;
 import com.qdlc.api.e2e.membership.support.MembershipSteps;
-import com.qdlc.api.organisation.domain.MembershipRepository;
-import com.qdlc.api.organisation.domain.OrganizationRepository;
+import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.identity.domain.UserRepository;
+import com.qdlc.api.organisation.domain.Membership;
+import com.qdlc.api.organisation.domain.MembershipRepository;
+import com.qdlc.api.organisation.domain.MembershipStatus;
+import com.qdlc.api.organisation.domain.Organization;
+import com.qdlc.api.organisation.domain.OrganizationRepository;
+import com.qdlc.api.organisation.domain.OrganizationRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 class MembershipControllerE2ETest extends BaseE2ETest {
 
   private static final String PASSWORD = "Password123!?";
-  private static final SignupRequest ADMIN = new SignupRequest("admin@asso.test", PASSWORD, "Admin");
+  private static final SignupRequest ADMIN =
+      new SignupRequest("admin@asso.test", PASSWORD, "Admin");
   private static final SignupRequest APPLICANT =
       new SignupRequest("applicant@asso.test", PASSWORD, "Applicant");
   private static final SignupRequest OUTSIDER =
@@ -55,7 +56,11 @@ class MembershipControllerE2ETest extends BaseE2ETest {
 
     Organization org =
         organizationRepository.save(
-            Organization.builder().name("Asso Test").city("Lyon").contact("contact@asso.test").build());
+            Organization.builder()
+                .name("Asso Test")
+                .city("Lyon")
+                .contact("contact@asso.test")
+                .build());
     orgId = org.getId();
 
     // The admin: an ACTIVE membership carrying the ADMIN role.

@@ -1,9 +1,7 @@
 package com.qdlc.api.booking.domain;
 
-import com.qdlc.api.tabletop.domain.Game;
-import com.qdlc.api.booking.domain.Registration;
-import com.qdlc.api.booking.domain.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.tabletop.domain.Game;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

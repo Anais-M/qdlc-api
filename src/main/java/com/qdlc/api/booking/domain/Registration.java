@@ -1,7 +1,7 @@
 package com.qdlc.api.booking.domain;
+
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.tabletop.domain.Game;
-
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;

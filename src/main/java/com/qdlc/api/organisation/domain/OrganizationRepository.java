@@ -1,6 +1,5 @@
 package com.qdlc.api.organisation.domain;
 
-import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.organisation.application.OrganizationNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
 

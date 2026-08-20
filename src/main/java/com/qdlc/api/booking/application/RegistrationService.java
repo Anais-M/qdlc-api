@@ -1,12 +1,11 @@
 package com.qdlc.api.booking.application;
 
-import com.qdlc.api.tabletop.domain.Game;
 import com.qdlc.api.booking.domain.Registration;
+import com.qdlc.api.booking.domain.RegistrationRepository;
 import com.qdlc.api.booking.domain.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.booking.application.NotRegisteredException;
+import com.qdlc.api.tabletop.domain.Game;
 import com.qdlc.api.tabletop.domain.GameRepository;
-import com.qdlc.api.booking.domain.RegistrationRepository;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,10 +23,10 @@ public class RegistrationService {
   public void register(User player, Long gameId) {
     Game game = gameRepository.getByIdOrThrow(gameId);
 
-    long approved = registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
+    long approvedCount = registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
 
     Registration registration =
-        game.registerPlayer(player, approved, this.alreadyRegistered(player, game));
+        game.registerPlayer(player, approvedCount, this.alreadyRegistered(player, game));
     registrationRepository.save(registration);
     log.info("Player {} registered (PENDING) on game {}", player.getId(), gameId);
   }

@@ -1,6 +1,5 @@
 package com.qdlc.api.tabletop.domain;
 
-import com.qdlc.api.tabletop.domain.GameSystem;
 import com.qdlc.api.tabletop.application.GameSystemNotFoundException;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;

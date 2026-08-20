@@ -1,15 +1,18 @@
 package com.qdlc.api.tabletop.application;
 
+import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.organisation.application.MembershipPolicy;
+import com.qdlc.api.organisation.domain.Organization;
+import com.qdlc.api.organisation.domain.OrganizationRepository;
+import com.qdlc.api.tabletop.domain.Game;
+import com.qdlc.api.tabletop.domain.GameRepository;
+import com.qdlc.api.tabletop.domain.GameSystem;
+import com.qdlc.api.tabletop.domain.GameSystemRepository;
+import com.qdlc.api.tabletop.presentation.GameMapper;
+import com.qdlc.api.tabletop.presentation.SessionMapper;
 import com.qdlc.api.tabletop.presentation.dto.CreateGameRequestDto;
 import com.qdlc.api.tabletop.presentation.dto.GameResponseDto;
 import com.qdlc.api.tabletop.presentation.dto.UpdateGameRequestDto;
-import com.qdlc.api.tabletop.domain.Game;
-import com.qdlc.api.tabletop.domain.GameSystem;
-import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.tabletop.presentation.GameMapper;
-import com.qdlc.api.tabletop.presentation.SessionMapper;
-import com.qdlc.api.tabletop.domain.GameRepository;
-import com.qdlc.api.tabletop.domain.GameSystemRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +29,8 @@ public class GameService {
   private final GameSystemRepository gameSystemRepository;
   private final GameMapper gameMapper;
   private final SessionMapper sessionMapper;
+  private final MembershipPolicy membershipPolicy;
+  private final OrganizationRepository organizationRepository;
 
   private Game getOwnedGameById(Long id, User currentUser) {
     Game game = gameRepository.getByIdOrThrow(id);
@@ -48,10 +53,26 @@ public class GameService {
   @Transactional
   public GameResponseDto createGame(CreateGameRequestDto gameDto, User gameMaster) {
     log.info("Creating game: {}", gameDto);
+
     GameSystem system = gameSystemRepository.getByIdOrThrow(gameDto.gameSystemId());
+    Organization organization = null;
+
+    if (gameDto.organizationId() != null) {
+      boolean isGM = membershipPolicy.isActiveGm(gameMaster.getId(), gameDto.organizationId());
+      if (!isGM) {
+        throw new AccessDeniedException("Pas autorisé à créer une partie pour l'association");
+      }
+      organization = organizationRepository.getByIdOrThrow(gameDto.organizationId());
+    }
 
     Game entity =
-        Game.create(gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster, system);
+        Game.create(
+            gameDto.name(),
+            gameDto.description(),
+            gameDto.nbPlayers(),
+            gameMaster,
+            system,
+            organization);
 
     if (gameDto.sessions() != null) {
       gameDto.sessions().forEach(dto -> entity.addSession(sessionMapper.toEntity(dto)));

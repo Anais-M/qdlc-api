@@ -1,14 +1,12 @@
 package com.qdlc.api.organisation.domain;
-import com.qdlc.api.identity.domain.User;
 
+import com.qdlc.api.identity.domain.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
-/**
- * A single role held by a {@link Membership}.
- */
+/** A single role held by a {@link Membership}. */
 @Getter
 @Setter
 @Builder

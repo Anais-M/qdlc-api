@@ -1,7 +1,7 @@
 package com.qdlc.api.booking.presentation;
 
-import com.qdlc.api.shared.security.AuthUtils;
 import com.qdlc.api.booking.application.RegistrationService;
+import com.qdlc.api.shared.security.AuthUtils;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

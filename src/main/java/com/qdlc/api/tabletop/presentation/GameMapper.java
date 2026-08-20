@@ -1,8 +1,8 @@
 package com.qdlc.api.tabletop.presentation;
-import com.qdlc.api.shared.config.CentralMapperConfig;
 
-import com.qdlc.api.tabletop.presentation.dto.GameResponseDto;
+import com.qdlc.api.shared.config.CentralMapperConfig;
 import com.qdlc.api.tabletop.domain.Game;
+import com.qdlc.api.tabletop.presentation.dto.GameResponseDto;
 import com.qdlc.api.tabletop.presentation.dto.UpdateGameRequestDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,10 +1,10 @@
 package com.qdlc.api.organisation.presentation;
 
-import com.qdlc.api.organisation.presentation.dto.MembershipResponseDto;
 import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.organisation.application.MembershipService;
+import com.qdlc.api.organisation.presentation.dto.MembershipResponseDto;
 import com.qdlc.api.organisation.presentation.dto.RevokeMembershipRequestDto;
 import com.qdlc.api.shared.security.CurrentUser;
-import com.qdlc.api.organisation.application.MembershipService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -36,7 +36,7 @@ public class MembershipController {
 
   /** Lists all memberships of an organization. */
   @GetMapping("/organizations/{orgId}/memberships")
-  @PreAuthorize("@MembershipPolicy.isAdminOf(#orgId)")
+  @PreAuthorize("@membershipPolicy.isAdminOf(#orgId)")
   public List<MembershipResponseDto> list(final @PathVariable Long orgId) {
     log.info("GET /api/organizations/{}/memberships", orgId);
     return membershipService.listForOrganization(orgId);
@@ -44,7 +44,7 @@ public class MembershipController {
 
   /** Approves a pending membership. */
   @PostMapping("/memberships/{id}/approve")
-  @PreAuthorize("@MembershipPolicy.canApprove(#id)")
+  @PreAuthorize("@membershipPolicy.canApprove(#id)")
   public MembershipResponseDto approve(@CurrentUser User currentUser, final @PathVariable Long id) {
     log.info("POST /api/memberships/{}/approve by user {}", id, currentUser.getId());
     return membershipService.approve(currentUser, id);
@@ -53,8 +53,10 @@ public class MembershipController {
   /** Revokes a membership with an optional reason. */
   @PostMapping("/memberships/{id}/revoke")
   @PreAuthorize("@MembershipPolicy.canRevoke(#id)")
-  public MembershipResponseDto revoke(@CurrentUser User currentUser,
-      final @PathVariable Long id, final @RequestBody @Valid RevokeMembershipRequestDto dto) {
+  public MembershipResponseDto revoke(
+      @CurrentUser User currentUser,
+      final @PathVariable Long id,
+      final @RequestBody @Valid RevokeMembershipRequestDto dto) {
     log.info("POST /api/memberships/{}/revoke by user {}", id, currentUser.getId());
     return membershipService.revoke(currentUser, id, dto.reason());
   }

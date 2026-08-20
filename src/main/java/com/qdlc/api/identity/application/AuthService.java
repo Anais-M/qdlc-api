@@ -1,10 +1,9 @@
 package com.qdlc.api.identity.application;
-import com.qdlc.api.identity.presentation.LoginDto;
-import com.qdlc.api.identity.presentation.SignupDto;
 
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.identity.application.UserAlreadyExistsException;
 import com.qdlc.api.identity.domain.UserRepository;
+import com.qdlc.api.identity.presentation.LoginDto;
+import com.qdlc.api.identity.presentation.SignupDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;

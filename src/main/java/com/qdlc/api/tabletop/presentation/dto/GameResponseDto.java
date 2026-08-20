@@ -1,7 +1,6 @@
 package com.qdlc.api.tabletop.presentation.dto;
 
 import java.util.List;
-
 import lombok.Builder;
 
 /**
