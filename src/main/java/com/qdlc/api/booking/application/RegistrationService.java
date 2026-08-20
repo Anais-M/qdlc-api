@@ -23,10 +23,18 @@ public class RegistrationService {
   public void register(User player, Long gameId) {
     Game game = gameRepository.getByIdOrThrow(gameId);
 
-    long approvedCount = registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
 
-    Registration registration =
-        game.registerPlayer(player, approvedCount, this.alreadyRegistered(player, game));
+    if (this.alreadyRegistered(player, game)) {
+      throw new AlreadyRegisteredException(game.getId(), player.getId());
+    }
+
+    long approvedPlayers =
+            registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
+
+    game.ensureCanRegister(approvedPlayers);
+
+    Registration registration = Registration.create(player, game);
+
     registrationRepository.save(registration);
     log.info("Player {} registered (PENDING) on game {}", player.getId(), gameId);
   }

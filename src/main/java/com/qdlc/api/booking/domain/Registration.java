@@ -41,4 +41,12 @@ public class Registration {
   public void cancel() {
     this.status = RegistrationStatus.CANCELLED;
   }
+
+  public static Registration create(User player, Game game) {
+    return Registration.builder()
+            .player(player)
+            .game(game)
+            .status(RegistrationStatus.PENDING)
+            .build();
+  }
 }

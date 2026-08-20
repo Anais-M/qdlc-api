@@ -1,20 +1,16 @@
 package com.qdlc.api.tabletop.domain;
 
-import com.qdlc.api.booking.application.AlreadyRegisteredException;
 import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
-import com.qdlc.api.tabletop.application.GameFullException;
-import com.qdlc.api.tabletop.application.GameNotAvailableException;
+import com.qdlc.api.tabletop.domain.exception.GameFullException;
+import com.qdlc.api.tabletop.domain.exception.GameNotAvailableException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -65,7 +61,7 @@ public class Game {
 
   @UpdateTimestamp private LocalDateTime updatedAt;
 
-  public static Game create(
+  public static Game createPublic(
       String name, String description, Integer nbPlayers, User gameMaster, GameSystem gameSystem) {
     return Game.builder()
         .name(name)
@@ -76,7 +72,7 @@ public class Game {
         .build();
   }
 
-  public static Game create(
+  public static Game createForOrganization(
       String name,
       String description,
       Integer nbPlayers,
@@ -108,26 +104,21 @@ public class Game {
   }
 
   public void cancel() {
-    this.status = GameStatus.CANCELLED;
+    if (status == GameStatus.CANCELLED) {
+      return;
+    }
+
+    status = GameStatus.CANCELLED;
   }
 
-  /**
-   * @param player the user attempting to register
-   * @param approvedCount confirmed seats already taken
-   * @param alreadyRegistered whether the player already holds an active registration
-   * @return a new registration in {@code PENDING} status (not yet persisted)
-   */
-  public Registration registerPlayer(User player, long approvedCount, boolean alreadyRegistered) {
-    if (this.status != GameStatus.OPEN) {
+  public void ensureCanRegister(long approvedPlayers) {
+    if (status != GameStatus.OPEN) {
       throw new GameNotAvailableException(id);
     }
-    if (approvedCount >= nbPlayers) {
+
+    if (approvedPlayers >= nbPlayers) {
       throw new GameFullException(id);
     }
-    if (alreadyRegistered) {
-      throw new AlreadyRegisteredException(id, player.getId());
-    }
-    // new registration starts as PENDING (default), awaiting GM/admin approval
-    return Registration.builder().player(player).game(this).build();
   }
+
 }

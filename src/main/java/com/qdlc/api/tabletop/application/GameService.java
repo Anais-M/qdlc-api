@@ -1,7 +1,6 @@
 package com.qdlc.api.tabletop.application;
 
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.organisation.application.MembershipPolicy;
 import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.organisation.domain.OrganizationRepository;
 import com.qdlc.api.tabletop.domain.Game;
@@ -29,7 +28,7 @@ public class GameService {
   private final GameSystemRepository gameSystemRepository;
   private final GameMapper gameMapper;
   private final SessionMapper sessionMapper;
-  private final MembershipPolicy membershipPolicy;
+  private final OrganizationAccess organizationAccess;
   private final OrganizationRepository organizationRepository;
 
   private Game getOwnedGameById(Long id, User currentUser) {
@@ -56,23 +55,27 @@ public class GameService {
 
     GameSystem system = gameSystemRepository.getByIdOrThrow(gameDto.gameSystemId());
     Organization organization = null;
-
+    Game entity;
     if (gameDto.organizationId() != null) {
-      boolean isGM = membershipPolicy.isActiveGm(gameMaster.getId(), gameDto.organizationId());
+      boolean isGM = organizationAccess.canCreateGameFor(gameMaster.getId(), gameDto.organizationId());
       if (!isGM) {
         throw new AccessDeniedException("Pas autorisé à créer une partie pour l'association");
       }
       organization = organizationRepository.getByIdOrThrow(gameDto.organizationId());
-    }
+      entity =
+          Game.createForOrganization(
+              gameDto.name(),
+              gameDto.description(),
+              gameDto.nbPlayers(),
+              gameMaster,
+              system,
+              organization);
 
-    Game entity =
-        Game.create(
-            gameDto.name(),
-            gameDto.description(),
-            gameDto.nbPlayers(),
-            gameMaster,
-            system,
-            organization);
+    } else {
+      entity =
+          Game.createPublic(
+              gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster, system);
+    }
 
     if (gameDto.sessions() != null) {
       gameDto.sessions().forEach(dto -> entity.addSession(sessionMapper.toEntity(dto)));
@@ -99,11 +102,21 @@ public class GameService {
 
   @Transactional
   public void deleteGame(Long id, User currentUser) {
-    Game game = getOwnedGameById(id, currentUser);
-    if (game.hasPlayers()) {
-      game.cancel();
-    } else {
-      gameRepository.delete(game);
+    Game game = gameRepository.getByIdOrThrow(id);
+    Organization organization = game.getOrganization();
+
+    boolean isAdmin =
+        organization != null
+            && organizationAccess.isOrganizationAdmin(currentUser.getId(), organization.getId());
+
+    if (game.isOwnedBy(currentUser) || isAdmin) {
+      if (game.hasPlayers()) {
+        game.cancel();
+      } else {
+        gameRepository.delete(game);
+      }
+      return;
     }
+    throw new AccessDeniedException("Pas autorisé à supprimer cette partie");
   }
 }

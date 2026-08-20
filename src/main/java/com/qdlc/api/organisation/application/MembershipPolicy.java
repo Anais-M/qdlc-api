@@ -19,13 +19,13 @@ public class MembershipPolicy {
     return isActiveAdmin(authUtils.getCurrentUser().getId(), orgId);
   }
 
-  private boolean isActiveAdmin(Integer userId, Long orgId) {
+  public boolean isActiveAdmin(Integer userId, Long orgId) {
     return membershipRepository.existsByUser_IdAndOrganization_IdAndStatusAndRoles_Role(
         userId, orgId, MembershipStatus.ACTIVE, OrganizationRole.ADMIN);
   }
 
   public boolean isActiveGm(Integer userId, Long orgId) {
-    return membershipRepository.existsByUser_IdAndOrganization_IdAndStatusAndRolesIn_Role(
+    return membershipRepository.existsByUser_IdAndOrganization_IdAndStatusAndRoles_RoleIn(
         userId,
         orgId,
         MembershipStatus.ACTIVE,

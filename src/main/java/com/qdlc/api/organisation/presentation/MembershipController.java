@@ -52,7 +52,7 @@ public class MembershipController {
 
   /** Revokes a membership with an optional reason. */
   @PostMapping("/memberships/{id}/revoke")
-  @PreAuthorize("@MembershipPolicy.canRevoke(#id)")
+  @PreAuthorize("@membershipPolicy.canRevoke(#id)")
   public MembershipResponseDto revoke(
       @CurrentUser User currentUser,
       final @PathVariable Long id,
@@ -63,7 +63,7 @@ public class MembershipController {
 
   /** The current user cancels their own membership. */
   @PostMapping("/memberships/{id}/cancel")
-  @PreAuthorize("@MembershipPolicy.canCancel(#id)")
+  @PreAuthorize("@membershipPolicy.canCancel(#id)")
   public MembershipResponseDto cancel(@CurrentUser User currentUser, final @PathVariable Long id) {
     log.info("POST /api/memberships/{}/cancel by user {}", id, currentUser.getId());
     return membershipService.cancel(currentUser, id);

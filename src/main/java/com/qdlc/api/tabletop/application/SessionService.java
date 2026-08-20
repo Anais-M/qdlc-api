@@ -1,4 +1,5 @@
 package com.qdlc.api.tabletop.application;
+import com.qdlc.api.tabletop.domain.exception.GameNotFoundException;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.tabletop.domain.Game;
@@ -24,7 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SessionService {
 
-  // Dependencies of the bean: injected once via the constructor (@AllArgsConstructor).
   private final GameRepository gameRepository;
   private final SessionRepository sessionRepository;
   private final SessionMapper sessionMapper;
