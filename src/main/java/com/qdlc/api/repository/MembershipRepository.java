@@ -1,8 +1,6 @@
 package com.qdlc.api.repository;
 
-import com.qdlc.api.domain.entity.Membership;
-import com.qdlc.api.domain.entity.Organization;
-import com.qdlc.api.domain.entity.User;
+import com.qdlc.api.domain.entity.*;
 import com.qdlc.api.exception.MembershipNotFoundException;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,4 +15,9 @@ public interface MembershipRepository extends JpaRepository<Membership, Long> {
   boolean existsByUserAndOrganization(User user, Organization organization);
 
   List<Membership> findByOrganizationId(Long organizationId);
+
+  boolean existsByUser_IdAndOrganization_IdAndStatusAndRoles_Role(
+          Integer userId, Long organizationId, MembershipStatus status, OrganizationRole role);
+
+  boolean existsByIdAndUser(Long id, User user);
 }
