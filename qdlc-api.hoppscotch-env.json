@@ -1,0 +1,21 @@
+[
+  {
+    "v": 2,
+    "id": "qdlc-local-env",
+    "name": "QDLC Local",
+    "variables": [
+      {
+        "key": "baseUrl",
+        "initialValue": "http://localhost:8080/api",
+        "currentValue": "http://localhost:8080/api",
+        "secret": false
+      },
+      {
+        "key": "token",
+        "initialValue": "",
+        "currentValue": "",
+        "secret": true
+      }
+    ]
+  }
+]
