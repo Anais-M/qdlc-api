@@ -66,6 +66,20 @@ public class Membership {
     return membership;
   }
 
+  public boolean isActive() {
+    return status == MembershipStatus.PENDING || status == MembershipStatus.ACTIVE;
+  }
+
+  /** Re-opens a REVOKED/CANCELLED membership as a fresh PENDING request. */
+  public void reopen() {
+    this.status = MembershipStatus.PENDING;
+    this.statusReason = null;
+    this.statusChangedBy = null;
+    this.statusChangedAt = null;
+    this.roles.clear();
+    grantRole(OrganizationRole.MEMBER, null);
+  }
+
   /** Approves the request: PENDING/ACTIVE -> ACTIVE. */
   public void approve(User by) {
     changeStatus(MembershipStatus.ACTIVE, null, by);

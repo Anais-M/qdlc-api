@@ -1,5 +1,6 @@
 package com.qdlc.api.booking.domain;
 
+import com.qdlc.api.booking.application.AlreadyActiveRegistrationException;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import jakarta.persistence.*;
@@ -48,5 +49,16 @@ public class Registration {
         .game(game)
         .status(RegistrationStatus.PENDING)
         .build();
+  }
+
+  public boolean isActive() {
+    return status == RegistrationStatus.PENDING || status == RegistrationStatus.APPROVED;
+  }
+
+  public void reopen() {
+    if (isActive()) {
+      throw new AlreadyActiveRegistrationException(game.getId(), player.getId());
+    }
+    this.status = RegistrationStatus.PENDING;
   }
 }

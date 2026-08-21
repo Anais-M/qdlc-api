@@ -2,7 +2,6 @@ package com.qdlc.api.tabletop.application;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
-import com.qdlc.api.organisation.domain.OrganizationRepository;
 import com.qdlc.api.tabletop.application.dto.CreateGameRequestDto;
 import com.qdlc.api.tabletop.application.dto.GameResponseDto;
 import com.qdlc.api.tabletop.application.dto.UpdateGameRequestDto;
@@ -28,21 +27,13 @@ public class GameService {
   private final GameMapper gameMapper;
   private final SessionMapper sessionMapper;
   private final OrganizationAccess organizationAccess;
-  private final OrganizationRepository organizationRepository;
-
-  private Game getOwnedGameById(Long id, User currentUser) {
-    Game game = gameRepository.getByIdOrThrow(id);
-    if (!game.isOwnedBy(currentUser)) {
-      throw new AccessDeniedException("You are not allowed to modify this game");
-    }
-    return game;
-  }
+  private final OrganizationLookup organizationLookup;
+  private final GamePolicy gamePolicy;
 
   public PagedModel<GameResponseDto> getGames(Pageable pageable) {
     log.info("Fetching all open games");
-    return new PagedModel<>(gameRepository
-            .findAllByStatus(GameStatus.OPEN, pageable)
-            .map(gameMapper::toDto));
+    return new PagedModel<>(
+        gameRepository.findAllByStatus(GameStatus.OPEN, pageable).map(gameMapper::toDto));
   }
 
   public GameResponseDto getGame(Long id) {
@@ -63,7 +54,7 @@ public class GameService {
       if (!isGM) {
         throw new AccessDeniedException("Pas autorisé à créer une partie pour l'association");
       }
-      organization = organizationRepository.getByIdOrThrow(gameDto.organizationId());
+      organization = organizationLookup.getById(gameDto.organizationId());
       entity =
           Game.createForOrganization(
               gameDto.name(),
@@ -90,7 +81,10 @@ public class GameService {
 
   @Transactional
   public GameResponseDto updateGame(Long id, UpdateGameRequestDto updateGameDto, User currentUser) {
-    Game gameEntity = getOwnedGameById(id, currentUser);
+    Game gameEntity = gameRepository.getByIdOrThrow(id);
+    if (!gamePolicy.canEdit(currentUser, gameEntity)) {
+      throw new AccessDeniedException("You are not allowed to modify this game");
+    }
     gameMapper.update(updateGameDto, gameEntity);
 
     if (updateGameDto.sessions() != null) {
@@ -105,20 +99,13 @@ public class GameService {
   @Transactional
   public void deleteGame(Long id, User currentUser) {
     Game game = gameRepository.getByIdOrThrow(id);
-    Organization organization = game.getOrganization();
-
-    boolean isAdmin =
-        organization != null
-            && organizationAccess.isOrganizationAdmin(currentUser.getId(), organization.getId());
-
-    if (game.isOwnedBy(currentUser) || isAdmin) {
-      if (game.hasPlayers()) {
-        game.cancel();
-      } else {
-        gameRepository.delete(game);
-      }
-      return;
+    if (!gamePolicy.canModerate(currentUser, game)) {
+      throw new AccessDeniedException("Pas autorisé à supprimer cette partie");
     }
-    throw new AccessDeniedException("Pas autorisé à supprimer cette partie");
+    if (game.hasPlayers()) {
+      game.cancel();
+    } else {
+      gameRepository.delete(game);
+    }
   }
 }

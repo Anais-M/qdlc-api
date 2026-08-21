@@ -3,6 +3,7 @@ package com.qdlc.api.tabletop.domain.entity;
 import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
+import com.qdlc.api.tabletop.domain.exception.InvalidSessionException;
 import com.qdlc.api.tabletop.domain.GameStatus;
 import com.qdlc.api.tabletop.domain.exception.GameFullException;
 import com.qdlc.api.tabletop.domain.exception.GameNotAvailableException;
@@ -90,6 +91,9 @@ public class Game {
   }
 
   public void addSession(Session session) {
+    if (session.getSessionStartAt().isBefore(LocalDateTime.now())) {
+      throw new InvalidSessionException("La session doit être planifiée dans le futur");
+    }
     sessions.add(session);
     session.setGame(this);
   }

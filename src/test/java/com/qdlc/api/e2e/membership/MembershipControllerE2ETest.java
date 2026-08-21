@@ -54,17 +54,19 @@ class MembershipControllerE2ETest extends BaseE2ETest {
     applicantSteps = new MembershipSteps(applicantAuth);
     outsiderSteps = new MembershipSteps(outsiderAuth);
 
+    // The admin: an ACTIVE membership carrying the ADMIN role.
+    User admin = userRepository.findByEmail(ADMIN.email()).orElseThrow();
+
     Organization org =
         organizationRepository.save(
             Organization.builder()
                 .name("Asso Test")
                 .city("Lyon")
                 .contact("contact@asso.test")
+                .createdBy(admin)
                 .build());
     orgId = org.getId();
 
-    // The admin: an ACTIVE membership carrying the ADMIN role.
-    User admin = userRepository.findByEmail(ADMIN.email()).orElseThrow();
     Membership adminMembership =
         Membership.builder().user(admin).organization(org).status(MembershipStatus.ACTIVE).build();
     adminMembership.grantRole(OrganizationRole.ADMIN, null);

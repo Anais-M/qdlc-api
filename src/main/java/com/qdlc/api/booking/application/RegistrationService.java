@@ -4,7 +4,6 @@ import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.booking.domain.RegistrationRepository;
 import com.qdlc.api.booking.domain.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.tabletop.domain.GameRepository;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -17,24 +16,27 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RegistrationService {
   private final RegistrationRepository registrationRepository;
-  private final GameRepository gameRepository;
+  private final GameLookup gameLookup;
 
   @Transactional
   public void register(User player, Long gameId) {
-    Game game = gameRepository.getByIdOrThrow(gameId);
+    Game game = gameLookup.getById(gameId);
 
-    if (this.alreadyRegistered(player, game)) {
+    Registration reg = registrationRepository.findByGameAndPlayer(game, player).orElse(null);
+
+    if (reg != null && reg.isActive()) {
       throw new AlreadyRegisteredException(game.getId(), player.getId());
     }
 
-    long approvedPlayers =
-        registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
+    long approved = registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
+    game.ensureCanRegister(approved);
 
-    game.ensureCanRegister(approvedPlayers);
-
-    Registration registration = Registration.create(player, game);
-
-    registrationRepository.save(registration);
+    if (reg != null) {
+      reg.reopen(); // CANCELLED/REJECTED
+    } else {
+      reg = Registration.create(player, game);
+    }
+    registrationRepository.save(reg);
     log.info("Player {} registered (PENDING) on game {}", player.getId(), gameId);
   }
 
@@ -49,10 +51,5 @@ public class RegistrationService {
             .orElseThrow(() -> new NotRegisteredException(gameId, player.getId()));
     reg.cancel();
     registrationRepository.save(reg);
-  }
-
-  private boolean alreadyRegistered(User player, Game game) {
-    return registrationRepository.existsByGameAndPlayerAndStatusIn(
-        game, player, List.of(RegistrationStatus.PENDING, RegistrationStatus.APPROVED));
   }
 }

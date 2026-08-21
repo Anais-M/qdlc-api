@@ -29,13 +29,22 @@ public class MembershipService {
   public MembershipResponseDto join(User user, Long organizationId) {
     Organization organization = organizationRepository.getByIdOrThrow(organizationId);
 
-    if (membershipPolicy.isActive(user.getId(), organizationId)) {
+    Membership existing =
+        membershipRepository.findByUserAndOrganization(user, organization).orElse(null);
+
+    if (existing != null && existing.isActive()) {
       throw new AlreadyMemberException(user.getId(), organizationId);
     }
 
-    Membership membership = membershipRepository.save(Membership.request(user, organization));
+    if (existing != null) {
+      existing.reopen(); // REVOKED/CANCELLED
+    } else {
+      existing = Membership.request(user, organization);
+    }
+
+    Membership saved = membershipRepository.save(existing);
     log.info("User {} requested membership (PENDING) on org {}", user.getId(), organizationId);
-    return membershipMapper.toDto(membership);
+    return membershipMapper.toDto(saved);
   }
 
   public List<MembershipResponseDto> listForOrganization(User actor, Long organizationId) {

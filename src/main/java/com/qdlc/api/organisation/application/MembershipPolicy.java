@@ -19,11 +19,6 @@ import org.springframework.stereotype.Component;
 public class MembershipPolicy {
   private final MembershipRepository membershipRepository;
 
-  public boolean isActive(Integer userId, Long orgId) {
-    return membershipRepository.existsByUser_IdAndOrganization_IdAndStatus(
-            userId, orgId, MembershipStatus.ACTIVE);
-  }
-
   public boolean isActiveAdmin(Integer userId, Long orgId) {
     return membershipRepository.existsByUser_IdAndOrganization_IdAndStatusAndRoles_Role(
         userId, orgId, MembershipStatus.ACTIVE, OrganizationRole.ADMIN);
