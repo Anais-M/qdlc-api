@@ -1,6 +1,7 @@
 package com.qdlc.api.organisation.application;
 
 import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.organisation.application.exception.AlreadyMemberException;
 import com.qdlc.api.organisation.domain.Membership;
 import com.qdlc.api.organisation.domain.MembershipRepository;
 import com.qdlc.api.organisation.domain.Organization;
@@ -9,6 +10,7 @@ import com.qdlc.api.organisation.application.dto.MembershipResponseDto;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,7 @@ public class MembershipService {
   private final MembershipRepository membershipRepository;
   private final OrganizationRepository organizationRepository;
   private final MembershipMapper membershipMapper;
+  private final MembershipPolicy membershipPolicy;
 
   /** The current user requests to join an organization. */
   @Transactional
@@ -33,7 +36,10 @@ public class MembershipService {
     return membershipMapper.toDto(membership);
   }
 
-  public List<MembershipResponseDto> listForOrganization(Long organizationId) {
+  public List<MembershipResponseDto> listForOrganization(User actor, Long organizationId) {
+    if (!membershipPolicy.canListMemberships(actor, organizationId)) {
+      throw new AccessDeniedException("Not allowed to list this organization's memberships");
+    }
     return membershipRepository.findByOrganizationId(organizationId).stream()
         .map(membershipMapper::toDto)
         .toList();
@@ -46,6 +52,9 @@ public class MembershipService {
   @Transactional
   public MembershipResponseDto approve(User admin, Long id) {
     Membership membership = membershipRepository.getByIdOrThrow(id);
+    if (!membershipPolicy.canApprove(admin, membership)) {
+      throw new AccessDeniedException("Not allowed to approve this membership");
+    }
     membership.approve(admin);
     log.info("Membership {} approved by user {}", id, admin.getId());
     return membershipMapper.toDto(membershipRepository.save(membership));
@@ -54,6 +63,9 @@ public class MembershipService {
   @Transactional
   public MembershipResponseDto revoke(User admin, Long id, String reason) {
     Membership membership = membershipRepository.getByIdOrThrow(id);
+    if (!membershipPolicy.canRevoke(admin, membership)) {
+      throw new AccessDeniedException("Not allowed to revoke this membership");
+    }
     membership.revoke(reason, admin);
     log.info("Membership {} revoked by user {}", id, admin.getId());
     return membershipMapper.toDto(membershipRepository.save(membership));
@@ -62,6 +74,9 @@ public class MembershipService {
   @Transactional
   public MembershipResponseDto cancel(User user, Long id) {
     Membership membership = membershipRepository.getByIdOrThrow(id);
+    if (!membershipPolicy.canCancel(user, membership)) {
+      throw new AccessDeniedException("Not allowed to cancel this membership");
+    }
     membership.cancel(user);
     log.info("Membership {} cancelled by user {}", id, user.getId());
     return membershipMapper.toDto(membershipRepository.save(membership));

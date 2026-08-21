@@ -1,9 +1,11 @@
 package com.qdlc.api.organisation.domain;
 
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.organisation.application.MembershipNotFoundException;
+
 import java.util.Collection;
 import java.util.List;
+
+import com.qdlc.api.organisation.domain.exception.MembershipNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MembershipRepository extends JpaRepository<Membership, Long> {

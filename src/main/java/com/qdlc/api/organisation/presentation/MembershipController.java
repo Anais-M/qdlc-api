@@ -10,7 +10,6 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,15 +35,14 @@ public class MembershipController {
 
   /** Lists all memberships of an organization. */
   @GetMapping("/organizations/{orgId}/memberships")
-  @PreAuthorize("@membershipPolicy.isAdminOf(#orgId)")
-  public List<MembershipResponseDto> list(final @PathVariable Long orgId) {
-    log.info("GET /api/organizations/{}/memberships", orgId);
-    return membershipService.listForOrganization(orgId);
+  public List<MembershipResponseDto> list(
+      @CurrentUser User currentUser, final @PathVariable Long orgId) {
+    log.info("GET /api/organizations/{}/memberships by user {}", orgId, currentUser.getId());
+    return membershipService.listForOrganization(currentUser, orgId);
   }
 
   /** Approves a pending membership. */
   @PostMapping("/memberships/{id}/approve")
-  @PreAuthorize("@membershipPolicy.canApprove(#id)")
   public MembershipResponseDto approve(@CurrentUser User currentUser, final @PathVariable Long id) {
     log.info("POST /api/memberships/{}/approve by user {}", id, currentUser.getId());
     return membershipService.approve(currentUser, id);
@@ -52,7 +50,6 @@ public class MembershipController {
 
   /** Revokes a membership with an optional reason. */
   @PostMapping("/memberships/{id}/revoke")
-  @PreAuthorize("@membershipPolicy.canRevoke(#id)")
   public MembershipResponseDto revoke(
       @CurrentUser User currentUser,
       final @PathVariable Long id,
@@ -63,7 +60,6 @@ public class MembershipController {
 
   /** The current user cancels their own membership. */
   @PostMapping("/memberships/{id}/cancel")
-  @PreAuthorize("@membershipPolicy.canCancel(#id)")
   public MembershipResponseDto cancel(@CurrentUser User currentUser, final @PathVariable Long id) {
     log.info("POST /api/memberships/{}/cancel by user {}", id, currentUser.getId());
     return membershipService.cancel(currentUser, id);

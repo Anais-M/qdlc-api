@@ -1,23 +1,23 @@
 package com.qdlc.api.organisation.application;
 
+import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Membership;
 import com.qdlc.api.organisation.domain.MembershipRepository;
 import com.qdlc.api.organisation.domain.MembershipStatus;
 import com.qdlc.api.organisation.domain.OrganizationRole;
-import com.qdlc.api.shared.security.AuthUtils;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-@Component("membershipPolicy")
+/**
+ * Authorization decisions for memberships. Answers "may this actor do X?" — the business rule,
+ * decoupled from where it is enforced (the service) and from the security context (the actor is
+ * passed in explicitly).
+ */
+@Component
 @RequiredArgsConstructor
 public class MembershipPolicy {
   private final MembershipRepository membershipRepository;
-  private final AuthUtils authUtils;
-
-  public boolean isAdminOf(Long orgId) {
-    return isActiveAdmin(authUtils.getCurrentUser().getId(), orgId);
-  }
 
   public boolean isActiveAdmin(Integer userId, Long orgId) {
     return membershipRepository.existsByUser_IdAndOrganization_IdAndStatusAndRoles_Role(
@@ -32,16 +32,23 @@ public class MembershipPolicy {
         List.of(OrganizationRole.GAME_MASTER, OrganizationRole.ADMIN));
   }
 
-  public boolean canApprove(Long membershipId) {
-    Membership m = membershipRepository.getByIdOrThrow(membershipId);
-    return isActiveAdmin(authUtils.getCurrentUser().getId(), m.getOrganization().getId());
+  /** Listing an organization's memberships is reserved to its admins. */
+  public boolean canListMemberships(User actor, Long orgId) {
+    return isActiveAdmin(actor.getId(), orgId);
   }
 
-  public boolean canRevoke(Long membershipId) {
-    return canApprove(membershipId);
+  /** Approving a membership requires being an admin of its organization. */
+  public boolean canApprove(User actor, Membership membership) {
+    return isActiveAdmin(actor.getId(), membership.getOrganization().getId());
   }
 
-  public boolean canCancel(Long membershipId) {
-    return membershipRepository.existsByIdAndUser(membershipId, authUtils.getCurrentUser());
+  /** Revoking a membership requires being an admin of its organization. */
+  public boolean canRevoke(User actor, Membership membership) {
+    return isActiveAdmin(actor.getId(), membership.getOrganization().getId());
+  }
+
+  /** Cancelling a membership is reserved to its owner. */
+  public boolean canCancel(User actor, Membership membership) {
+    return membership.getUser().getId().equals(actor.getId());
   }
 }

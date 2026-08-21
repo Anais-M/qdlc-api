@@ -1,7 +1,7 @@
 package com.qdlc.api.organisation.domain;
 
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.organisation.application.InvalidMembershipStatusException;
+import com.qdlc.api.organisation.application.exception.InvalidMembershipStatusException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;

@@ -1,4 +1,4 @@
-package com.qdlc.api.organisation.application;
+package com.qdlc.api.organisation.domain.exception;
 
 import com.qdlc.api.shared.error.ApiException;
 import org.springframework.http.HttpStatus;
