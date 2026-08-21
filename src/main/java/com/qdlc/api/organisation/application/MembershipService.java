@@ -28,9 +28,11 @@ public class MembershipService {
   @Transactional
   public MembershipResponseDto join(User user, Long organizationId) {
     Organization organization = organizationRepository.getByIdOrThrow(organizationId);
-    if (membershipRepository.existsByUserAndOrganization(user, organization)) {
+
+    if (membershipPolicy.isActive(user.getId(), organizationId)) {
       throw new AlreadyMemberException(user.getId(), organizationId);
     }
+
     Membership membership = membershipRepository.save(Membership.request(user, organization));
     log.info("User {} requested membership (PENDING) on org {}", user.getId(), organizationId);
     return membershipMapper.toDto(membership);

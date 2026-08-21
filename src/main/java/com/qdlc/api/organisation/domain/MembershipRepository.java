@@ -19,6 +19,9 @@ public interface MembershipRepository extends JpaRepository<Membership, Long> {
 
   List<Membership> findByOrganizationId(Long organizationId);
 
+  boolean existsByUser_IdAndOrganization_IdAndStatus(
+          Integer userId, Long organizationId, MembershipStatus status);
+
   boolean existsByUser_IdAndOrganization_IdAndStatusAndRoles_Role(
       Integer userId, Long organizationId, MembershipStatus status, OrganizationRole role);
 
