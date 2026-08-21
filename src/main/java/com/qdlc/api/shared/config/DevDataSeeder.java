@@ -2,12 +2,15 @@ package com.qdlc.api.shared.config;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.identity.domain.UserRepository;
+import com.qdlc.api.identity.domain.enums.PlatformRole;
 import com.qdlc.api.tabletop.domain.GameRepository;
 import com.qdlc.api.tabletop.domain.GameSystemRepository;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.entity.GameSystem;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -58,6 +61,24 @@ public class DevDataSeeder {
       }
       gameRepository.saveAll(games);
       log.info("Dev seed: inserted {} games for {}", games.size(), gameMaster.getEmail());
+    };
+  }
+
+  @Bean
+  CommandLineRunner seedAdmin() {
+    return args -> {
+      if (userRepository.findByEmail("admin@dev.local").isPresent()) {
+        return;
+      }
+      User admin =
+          User.builder()
+              .fullName("Dev Admin")
+              .email("admin@dev.local")
+              .password(passwordEncoder.encode("Password123!"))
+              .roles(new HashSet<>(Set.of(PlatformRole.ADMIN)))
+              .build();
+      userRepository.save(admin);
+      log.info("Dev seed: created platform admin {}", admin.getEmail());
     };
   }
 
