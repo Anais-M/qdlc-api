@@ -7,6 +7,7 @@ import com.qdlc.api.tabletop.application.dto.CreateGameRequestDto;
 import com.qdlc.api.tabletop.application.dto.GameResponseDto;
 import com.qdlc.api.tabletop.application.dto.UpdateGameRequestDto;
 import com.qdlc.api.tabletop.domain.GameRepository;
+import com.qdlc.api.tabletop.domain.GameStatus;
 import com.qdlc.api.tabletop.domain.GameSystemRepository;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.entity.GameSystem;
@@ -38,8 +39,10 @@ public class GameService {
   }
 
   public PagedModel<GameResponseDto> getGames(Pageable pageable) {
-    log.info("Fetching all games");
-    return new PagedModel<>(gameRepository.findAll(pageable).map(gameMapper::toDto));
+    log.info("Fetching all open games");
+    return new PagedModel<>(gameRepository
+            .findAllByStatus(GameStatus.OPEN, pageable)
+            .map(gameMapper::toDto));
   }
 
   public GameResponseDto getGame(Long id) {
