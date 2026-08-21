@@ -1,7 +1,8 @@
 package com.qdlc.api.booking.presentation;
 
 import com.qdlc.api.booking.application.RegistrationService;
-import com.qdlc.api.shared.security.AuthUtils;
+import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.shared.security.CurrentUser;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -21,13 +22,10 @@ public class RegistrationController {
 
   private final RegistrationService registrationService;
 
-  private final AuthUtils authUtils;
-
   /** Registers the current user to a game. */
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public void register(final @PathVariable Long gameId) {
-    var currentUser = authUtils.getCurrentUser();
+  public void register(@CurrentUser User currentUser, final @PathVariable Long gameId) {
     log.info("POST /api/games/{}/registrations by user {}", gameId, currentUser.getId());
     registrationService.register(currentUser, gameId);
   }
@@ -35,8 +33,7 @@ public class RegistrationController {
   /** Cancels the current user's own registration to a game. */
   @DeleteMapping
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void unregister(final @PathVariable Long gameId) {
-    var currentUser = authUtils.getCurrentUser();
+  public void unregister(@CurrentUser User currentUser, final @PathVariable Long gameId) {
     log.info("DELETE /api/games/{}/registrations by user {}", gameId, currentUser.getId());
     registrationService.unregister(currentUser, gameId);
   }

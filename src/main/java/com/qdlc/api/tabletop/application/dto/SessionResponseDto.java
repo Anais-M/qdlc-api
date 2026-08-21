@@ -1,4 +1,4 @@
-package com.qdlc.api.tabletop.presentation.dto;
+package com.qdlc.api.tabletop.application.dto;
 
 import java.time.LocalDateTime;
 import lombok.Builder;

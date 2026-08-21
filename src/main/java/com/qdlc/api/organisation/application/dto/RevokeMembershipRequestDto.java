@@ -1,4 +1,4 @@
-package com.qdlc.api.organisation.presentation.dto;
+package com.qdlc.api.organisation.application.dto;
 
 import jakarta.validation.constraints.Size;
 

@@ -1,8 +1,9 @@
-package com.qdlc.api.tabletop.domain;
+package com.qdlc.api.tabletop.domain.entity;
 
 import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
+import com.qdlc.api.tabletop.domain.GameStatus;
 import com.qdlc.api.tabletop.domain.exception.GameFullException;
 import com.qdlc.api.tabletop.domain.exception.GameNotAvailableException;
 import jakarta.persistence.*;

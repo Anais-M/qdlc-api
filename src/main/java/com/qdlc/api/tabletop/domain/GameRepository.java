@@ -1,5 +1,6 @@
 package com.qdlc.api.tabletop.domain;
 
+import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.exception.GameNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
 

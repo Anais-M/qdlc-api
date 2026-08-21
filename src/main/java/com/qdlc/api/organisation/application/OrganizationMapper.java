@@ -1,8 +1,8 @@
-package com.qdlc.api.organisation.presentation;
+package com.qdlc.api.organisation.application;
 
 import com.qdlc.api.organisation.domain.Organization;
-import com.qdlc.api.organisation.presentation.dto.CreateOrganizationRequestDto;
-import com.qdlc.api.organisation.presentation.dto.OrganizationResponseDto;
+import com.qdlc.api.organisation.application.dto.CreateOrganizationRequestDto;
+import com.qdlc.api.organisation.application.dto.OrganizationResponseDto;
 import com.qdlc.api.shared.config.CentralMapperConfig;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

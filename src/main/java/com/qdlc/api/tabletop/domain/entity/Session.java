@@ -1,4 +1,4 @@
-package com.qdlc.api.tabletop.domain;
+package com.qdlc.api.tabletop.domain.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

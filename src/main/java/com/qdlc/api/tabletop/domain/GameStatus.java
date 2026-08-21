@@ -1,5 +1,7 @@
 package com.qdlc.api.tabletop.domain;
 
+import com.qdlc.api.tabletop.domain.entity.Game;
+
 /** Lifecycle state of a {@link Game}. */
 public enum GameStatus {
   /** Open for player registration. */

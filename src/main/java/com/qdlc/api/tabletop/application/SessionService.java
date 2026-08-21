@@ -1,14 +1,14 @@
 package com.qdlc.api.tabletop.application;
+import com.qdlc.api.tabletop.application.exception.InvalidSessionException;
 import com.qdlc.api.tabletop.domain.exception.GameNotFoundException;
 
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.tabletop.domain.Game;
+import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.GameRepository;
-import com.qdlc.api.tabletop.domain.Session;
+import com.qdlc.api.tabletop.domain.entity.Session;
 import com.qdlc.api.tabletop.domain.SessionRepository;
-import com.qdlc.api.tabletop.presentation.SessionMapper;
-import com.qdlc.api.tabletop.presentation.dto.SessionDto;
-import com.qdlc.api.tabletop.presentation.dto.SessionResponseDto;
+import com.qdlc.api.tabletop.application.dto.SessionDto;
+import com.qdlc.api.tabletop.application.dto.SessionResponseDto;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

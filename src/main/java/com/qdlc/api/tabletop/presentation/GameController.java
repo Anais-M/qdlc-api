@@ -2,11 +2,12 @@ package com.qdlc.api.tabletop.presentation;
 
 import static org.springframework.data.domain.Sort.Direction.DESC;
 
-import com.qdlc.api.shared.security.AuthUtils;
+import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.shared.security.CurrentUser;
 import com.qdlc.api.tabletop.application.GameService;
-import com.qdlc.api.tabletop.presentation.dto.CreateGameRequestDto;
-import com.qdlc.api.tabletop.presentation.dto.GameResponseDto;
-import com.qdlc.api.tabletop.presentation.dto.UpdateGameRequestDto;
+import com.qdlc.api.tabletop.application.dto.CreateGameRequestDto;
+import com.qdlc.api.tabletop.application.dto.GameResponseDto;
+import com.qdlc.api.tabletop.application.dto.UpdateGameRequestDto;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,8 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  * REST controller for managing games in the TTRPG Booking App.
  *
  * <p>This controller exposes endpoints to create, read, update, and delete games. It uses {@link
- * GameService} for business logic and {@link AuthUtils} to retrieve information about the currently
- * authenticated user.
+ * GameService} for business logic, and injects the current user via {@code @CurrentUser}.
  *
  * <p>All endpoints are mapped under "/games". Logging is performed using Lombok's {@link
  * lombok.extern.slf4j.Slf4j}.
@@ -42,9 +42,6 @@ public class GameController {
 
   /** Service handling game-related business logic. */
   private final GameService gameService;
-
-  /** Utility for retrieving the currently authenticated user. */
-  private final AuthUtils authUtils;
 
   /**
    * Retrieves a list of all games.
@@ -78,8 +75,8 @@ public class GameController {
    */
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public GameResponseDto createGame(final @RequestBody @Valid CreateGameRequestDto gameDto) {
-    var currentUser = authUtils.getCurrentUser();
+  public GameResponseDto createGame(
+      @CurrentUser User currentUser, final @RequestBody @Valid CreateGameRequestDto gameDto) {
     log.info("POST /api/games called with {} by user {}", gameDto, currentUser.getId());
     return gameService.createGame(gameDto, currentUser);
   }
@@ -93,9 +90,9 @@ public class GameController {
    */
   @PutMapping("/{gameId}")
   public GameResponseDto updateGame(
+      @CurrentUser User currentUser,
       final @PathVariable Long gameId,
       final @RequestBody @Valid UpdateGameRequestDto updateGameDto) {
-    var currentUser = authUtils.getCurrentUser();
     log.info(
         "PUT /api/games/{} called with {} by user {}", gameId, updateGameDto, currentUser.getId());
     return gameService.updateGame(gameId, updateGameDto, currentUser);
@@ -107,8 +104,7 @@ public class GameController {
    * @param gameId the ID of the game to delete.
    */
   @DeleteMapping("/{gameId}")
-  public void deleteGame(final @PathVariable Long gameId) {
-    var currentUser = authUtils.getCurrentUser();
+  public void deleteGame(@CurrentUser User currentUser, final @PathVariable Long gameId) {
     log.info("DELETE /api/games/{} called by user {}", gameId, currentUser.getId());
     gameService.deleteGame(gameId, currentUser);
   }

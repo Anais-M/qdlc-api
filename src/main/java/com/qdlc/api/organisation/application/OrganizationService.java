@@ -2,9 +2,8 @@ package com.qdlc.api.organisation.application;
 
 import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.organisation.domain.OrganizationRepository;
-import com.qdlc.api.organisation.presentation.OrganizationMapper;
-import com.qdlc.api.organisation.presentation.dto.CreateOrganizationRequestDto;
-import com.qdlc.api.organisation.presentation.dto.OrganizationResponseDto;
+import com.qdlc.api.organisation.application.dto.CreateOrganizationRequestDto;
+import com.qdlc.api.organisation.application.dto.OrganizationResponseDto;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

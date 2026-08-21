@@ -4,7 +4,7 @@ import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.booking.domain.RegistrationRepository;
 import com.qdlc.api.booking.domain.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.tabletop.domain.Game;
+import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.GameRepository;
 import java.util.List;
 import lombok.AllArgsConstructor;

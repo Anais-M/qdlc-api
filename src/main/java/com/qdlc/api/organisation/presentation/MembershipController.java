@@ -2,8 +2,8 @@ package com.qdlc.api.organisation.presentation;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.application.MembershipService;
-import com.qdlc.api.organisation.presentation.dto.MembershipResponseDto;
-import com.qdlc.api.organisation.presentation.dto.RevokeMembershipRequestDto;
+import com.qdlc.api.organisation.application.dto.MembershipResponseDto;
+import com.qdlc.api.organisation.application.dto.RevokeMembershipRequestDto;
 import com.qdlc.api.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import java.util.List;

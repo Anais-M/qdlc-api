@@ -1,6 +1,6 @@
 package com.qdlc.api.identity.domain;
 
-import com.qdlc.api.tabletop.domain.Game;
+import com.qdlc.api.tabletop.domain.entity.Game;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
