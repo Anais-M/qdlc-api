@@ -1,4 +1,3 @@
-
 ALTER TABLE organization
     ADD COLUMN status VARCHAR(20) NOT NULL,
     ADD COLUMN created_by_id INT NOT NULL;

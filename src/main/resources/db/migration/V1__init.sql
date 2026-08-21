@@ -1,9 +1,9 @@
 create table game
 (
     game_master_id integer      not null,
-    deleted        bit          not null,
     nb_players     integer      not null,
     id             bigint       not null auto_increment,
+    status         VARCHAR(20)  not null,
     description    varchar(255),
     name           varchar(255) not null,
     created_at     datetime(6),
@@ -33,11 +33,6 @@ create table user
     primary key (id)
 ) engine=InnoDB;
 
-create table user_game
-(
-    user_id integer not null,
-    game_id bigint  not null
-) engine=InnoDB;
 
 alter table user
     add constraint uk_user_email unique (email);
@@ -49,15 +44,5 @@ alter table game
 
 alter table session
     add constraint fk_session_game
-        foreign key (game_id)
-            references game (id);
-
-alter table user_game
-    add constraint fk_user_game_user
-        foreign key (user_id)
-            references user (id);
-
-alter table user_game
-    add constraint fk_user_game_game
         foreign key (game_id)
             references game (id);

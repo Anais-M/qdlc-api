@@ -15,4 +15,5 @@ ALTER TABLE registration
 ALTER TABLE registration
     ADD CONSTRAINT FK_REGISTRATION_ON_PLAYER FOREIGN KEY (player_id) REFERENCES user (id);
 
-DROP TABLE user_game;
+ALTER TABLE registration
+    ADD CONSTRAINT uk_registration_player_game UNIQUE (player_id, game_id)
