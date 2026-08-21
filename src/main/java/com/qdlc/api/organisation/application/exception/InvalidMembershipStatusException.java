@@ -1,6 +1,6 @@
 package com.qdlc.api.organisation.application.exception;
 
-import com.qdlc.api.organisation.domain.MembershipStatus;
+import com.qdlc.api.organisation.domain.enums.MembershipStatus;
 import com.qdlc.api.shared.error.ApiException;
 import org.springframework.http.HttpStatus;
 

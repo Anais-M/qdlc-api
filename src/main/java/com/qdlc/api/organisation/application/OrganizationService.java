@@ -1,9 +1,12 @@
 package com.qdlc.api.organisation.application;
 
-import com.qdlc.api.organisation.domain.Organization;
-import com.qdlc.api.organisation.domain.OrganizationRepository;
+import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.application.dto.CreateOrganizationRequestDto;
 import com.qdlc.api.organisation.application.dto.OrganizationResponseDto;
+import com.qdlc.api.organisation.domain.Membership;
+import com.qdlc.api.organisation.domain.MembershipRepository;
+import com.qdlc.api.organisation.domain.Organization;
+import com.qdlc.api.organisation.domain.OrganizationRepository;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,12 +19,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrganizationService {
 
   private final OrganizationRepository organizationRepository;
+  private final MembershipRepository membershipRepository;
   private final OrganizationMapper organizationMapper;
 
   @Transactional
-  public OrganizationResponseDto create(CreateOrganizationRequestDto dto) {
+  public OrganizationResponseDto create(CreateOrganizationRequestDto dto, User user) {
     log.info("Creating organization: {}", dto.name());
-    Organization saved = organizationRepository.save(organizationMapper.toEntity(dto));
+    Organization organization =
+        Organization.create(dto.name(), dto.description(), dto.city(), dto.contact(), user);
+    Organization saved = organizationRepository.save(organization);
     return organizationMapper.toDto(saved);
   }
 
@@ -31,5 +37,22 @@ public class OrganizationService {
 
   public List<OrganizationResponseDto> getAll() {
     return organizationRepository.findAll().stream().map(organizationMapper::toDto).toList();
+  }
+
+  @Transactional
+  public OrganizationResponseDto approve(Long orgId) {
+    Organization org = organizationRepository.getByIdOrThrow(orgId);
+    org.approve();
+    organizationRepository.save(org);
+    membershipRepository.save(Membership.founder(org.getCreatedBy(), org));
+    return organizationMapper.toDto(org);
+  }
+
+  @Transactional
+  public OrganizationResponseDto reject(Long orgId) {
+    Organization org = organizationRepository.getByIdOrThrow(orgId);
+    org.reject();
+    organizationRepository.save(org);
+    return organizationMapper.toDto(org);
   }
 }

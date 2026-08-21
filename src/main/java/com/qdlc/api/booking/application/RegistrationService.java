@@ -4,8 +4,8 @@ import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.booking.domain.RegistrationRepository;
 import com.qdlc.api.booking.domain.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.GameRepository;
+import com.qdlc.api.tabletop.domain.entity.Game;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,13 +23,12 @@ public class RegistrationService {
   public void register(User player, Long gameId) {
     Game game = gameRepository.getByIdOrThrow(gameId);
 
-
     if (this.alreadyRegistered(player, game)) {
       throw new AlreadyRegisteredException(game.getId(), player.getId());
     }
 
     long approvedPlayers =
-            registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
+        registrationRepository.countByGameAndStatus(game, RegistrationStatus.APPROVED);
 
     game.ensureCanRegister(approvedPlayers);
 

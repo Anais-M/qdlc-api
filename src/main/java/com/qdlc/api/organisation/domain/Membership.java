@@ -2,6 +2,8 @@ package com.qdlc.api.organisation.domain;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.application.exception.InvalidMembershipStatusException;
+import com.qdlc.api.organisation.domain.enums.MembershipStatus;
+import com.qdlc.api.organisation.domain.enums.OrganizationRole;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -87,5 +89,16 @@ public class Membership {
     this.statusReason = reason;
     this.statusChangedBy = by;
     this.statusChangedAt = LocalDateTime.now();
+  }
+
+  public static Membership founder(User createdBy, Organization organization) {
+    Membership membership =
+        Membership.builder()
+            .user(createdBy)
+            .organization(organization)
+            .status(MembershipStatus.ACTIVE)
+            .build();
+    membership.grantRole(OrganizationRole.ADMIN, null);
+    return membership;
   }
 }

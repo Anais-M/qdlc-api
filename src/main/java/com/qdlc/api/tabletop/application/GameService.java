@@ -3,13 +3,13 @@ package com.qdlc.api.tabletop.application;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.organisation.domain.OrganizationRepository;
-import com.qdlc.api.tabletop.domain.entity.Game;
-import com.qdlc.api.tabletop.domain.GameRepository;
-import com.qdlc.api.tabletop.domain.entity.GameSystem;
-import com.qdlc.api.tabletop.domain.GameSystemRepository;
 import com.qdlc.api.tabletop.application.dto.CreateGameRequestDto;
 import com.qdlc.api.tabletop.application.dto.GameResponseDto;
 import com.qdlc.api.tabletop.application.dto.UpdateGameRequestDto;
+import com.qdlc.api.tabletop.domain.GameRepository;
+import com.qdlc.api.tabletop.domain.GameSystemRepository;
+import com.qdlc.api.tabletop.domain.entity.Game;
+import com.qdlc.api.tabletop.domain.entity.GameSystem;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -55,7 +55,8 @@ public class GameService {
     Organization organization = null;
     Game entity;
     if (gameDto.organizationId() != null) {
-      boolean isGM = organizationAccess.canCreateGameFor(gameMaster.getId(), gameDto.organizationId());
+      boolean isGM =
+          organizationAccess.canCreateGameFor(gameMaster.getId(), gameDto.organizationId());
       if (!isGM) {
         throw new AccessDeniedException("Pas autorisé à créer une partie pour l'association");
       }

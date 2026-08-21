@@ -2,10 +2,10 @@ package com.qdlc.api.shared.config;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.identity.domain.UserRepository;
-import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.GameRepository;
-import com.qdlc.api.tabletop.domain.entity.GameSystem;
 import com.qdlc.api.tabletop.domain.GameSystemRepository;
+import com.qdlc.api.tabletop.domain.entity.Game;
+import com.qdlc.api.tabletop.domain.entity.GameSystem;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

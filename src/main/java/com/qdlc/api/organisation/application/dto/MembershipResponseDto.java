@@ -1,7 +1,7 @@
 package com.qdlc.api.organisation.application.dto;
 
-import com.qdlc.api.organisation.domain.MembershipStatus;
-import com.qdlc.api.organisation.domain.OrganizationRole;
+import com.qdlc.api.organisation.domain.enums.MembershipStatus;
+import com.qdlc.api.organisation.domain.enums.OrganizationRole;
 import java.time.LocalDateTime;
 import java.util.Set;
 import lombok.Builder;

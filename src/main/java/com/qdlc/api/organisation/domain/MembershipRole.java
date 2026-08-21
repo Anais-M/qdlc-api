@@ -1,6 +1,7 @@
 package com.qdlc.api.organisation.domain;
 
 import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.organisation.domain.enums.OrganizationRole;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;

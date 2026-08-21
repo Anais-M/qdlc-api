@@ -1,8 +1,10 @@
 package com.qdlc.api.organisation.presentation;
 
+import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.application.OrganizationService;
 import com.qdlc.api.organisation.application.dto.CreateOrganizationRequestDto;
 import com.qdlc.api.organisation.application.dto.OrganizationResponseDto;
+import com.qdlc.api.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -28,9 +30,9 @@ public class OrganizationController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public OrganizationResponseDto create(
-      final @RequestBody @Valid CreateOrganizationRequestDto dto) {
+      final @CurrentUser User user, final @RequestBody @Valid CreateOrganizationRequestDto dto) {
     log.info("POST /api/organizations called with {}", dto.name());
-    return organizationService.create(dto);
+    return organizationService.create(dto, user);
   }
 
   @GetMapping("/{id}")

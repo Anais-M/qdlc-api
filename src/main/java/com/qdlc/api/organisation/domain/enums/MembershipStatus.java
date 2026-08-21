@@ -1,4 +1,4 @@
-package com.qdlc.api.organisation.domain;
+package com.qdlc.api.organisation.domain.enums;
 
 public enum MembershipStatus {
   PENDING, // created, pending approval or rejection
