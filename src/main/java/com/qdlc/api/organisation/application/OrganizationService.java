@@ -63,7 +63,7 @@ public class OrganizationService {
     organizationRepository.save(org);
 
     eventPublisher.publishEvent(
-            new OrganizationRejectedEvent(org.getId(), org.getCreatedBy().getId(), org.getName()));
+        new OrganizationRejectedEvent(org.getId(), org.getCreatedBy().getId(), org.getName()));
 
     return organizationMapper.toDto(org);
   }

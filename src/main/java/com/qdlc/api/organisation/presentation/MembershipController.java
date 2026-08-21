@@ -48,7 +48,14 @@ public class MembershipController {
     return membershipService.approve(currentUser, id);
   }
 
-  /** Revokes a membership with an optional reason. */
+  /** Rejects a pending membership request. */
+  @PostMapping("/memberships/{id}/reject")
+  public MembershipResponseDto reject(@CurrentUser User currentUser, final @PathVariable Long id) {
+    log.info("POST /api/memberships/{}/reject by user {}", id, currentUser.getId());
+    return membershipService.reject(currentUser, id);
+  }
+
+  /** Revokes an active membership with a reason. */
   @PostMapping("/memberships/{id}/revoke")
   public MembershipResponseDto revoke(
       @CurrentUser User currentUser,

@@ -25,6 +25,10 @@ public class MembershipSteps {
     return auth.authenticated().when().post("/memberships/{id}/approve", membershipId).then();
   }
 
+  public ValidatableResponse reject(Long membershipId) {
+    return auth.authenticated().when().post("/memberships/{id}/reject", membershipId).then();
+  }
+
   public ValidatableResponse revoke(Long membershipId, String reason) {
     return auth.authenticated()
         .contentType(ContentType.JSON)

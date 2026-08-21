@@ -4,7 +4,7 @@ import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.application.dto.MembershipResponseDto;
 import com.qdlc.api.organisation.application.event.MembershipApprovedEvent;
 import com.qdlc.api.organisation.application.event.MembershipRejectedEvent;
-import com.qdlc.api.organisation.application.event.OrganizationRejectedEvent;
+import com.qdlc.api.organisation.application.event.MembershipRevokedEvent;
 import com.qdlc.api.organisation.application.exception.AlreadyMemberException;
 import com.qdlc.api.organisation.domain.Membership;
 import com.qdlc.api.organisation.domain.MembershipRepository;
@@ -37,7 +37,7 @@ public class MembershipService {
     Membership existing =
         membershipRepository.findByUserAndOrganization(user, organization).orElse(null);
 
-    if (existing != null && existing.isActive()) {
+    if (existing != null && existing.isActiveOrPending()) {
       throw new AlreadyMemberException(user.getId(), organizationId);
     }
 
@@ -75,7 +75,23 @@ public class MembershipService {
     log.info("Membership {} approved by user {}", id, admin.getId());
 
     eventPublisher.publishEvent(
-            new MembershipApprovedEvent(membership.getUser().getId(), membership.getOrganization().getName()));
+        new MembershipApprovedEvent(
+            membership.getUser().getId(), membership.getOrganization().getName()));
+    return membershipMapper.toDto(membershipRepository.save(membership));
+  }
+
+  @Transactional
+  public MembershipResponseDto reject(User admin, Long id) {
+    Membership membership = membershipRepository.getByIdOrThrow(id);
+    if (!membershipPolicy.canApprove(admin, membership)) {
+      throw new AccessDeniedException("Not allowed to reject this membership");
+    }
+    membership.reject(admin);
+    log.info("Membership {} rejected by user {}", id, admin.getId());
+
+    eventPublisher.publishEvent(
+        new MembershipRejectedEvent(
+            membership.getUser().getId(), membership.getOrganization().getName()));
     return membershipMapper.toDto(membershipRepository.save(membership));
   }
 
@@ -86,9 +102,11 @@ public class MembershipService {
       throw new AccessDeniedException("Not allowed to revoke this membership");
     }
     membership.revoke(reason, admin);
-    eventPublisher.publishEvent(
-            new MembershipRejectedEvent(membership.getUser().getId(), membership.getOrganization().getName()));
     log.info("Membership {} revoked by user {}", id, admin.getId());
+
+    eventPublisher.publishEvent(
+        new MembershipRevokedEvent(
+            membership.getUser().getId(), membership.getOrganization().getName()));
     return membershipMapper.toDto(membershipRepository.save(membership));
   }
 

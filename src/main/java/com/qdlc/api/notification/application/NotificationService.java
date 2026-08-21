@@ -19,8 +19,8 @@ public class NotificationService {
   private final NotificationRepository notificationRepository;
   private final NotificationMapper notificationMapper;
 
-  // @INFO : Appelé depuis un listener AFTER_COMMIT : la transaction source est déjà commitée, donc rejoindre
-  // (REQUIRED) écrirait dans une transaction morte, l'insert serait perdu. REQUIRES_NEW ouvre une
+  // @INFO : Appelé depuis un listener AFTER_COMMIT : la transaction source est déjà commitée, donc
+  // rejoindre (REQUIRED) écrirait dans une transaction morte, l'insert serait perdu. REQUIRES_NEW ouvre une
   // transaction neuve et indépendante pour persister la notification.
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void notify(Integer recipientId, NotificationType type, String message) {

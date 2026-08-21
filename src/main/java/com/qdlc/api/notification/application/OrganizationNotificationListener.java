@@ -24,8 +24,8 @@ public class OrganizationNotificationListener {
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void onOrganizationRejected(OrganizationRejectedEvent event) {
     notificationService.notify(
-            event.recipientId(),
-            NotificationType.ORGANIZATION_REJECTED,
-            "Votre association " + event.organizationName() + "  n'a pas été approuvée.");
+        event.recipientId(),
+        NotificationType.ORGANIZATION_REJECTED,
+        "Votre association " + event.organizationName() + "  n'a pas été approuvée.");
   }
 }

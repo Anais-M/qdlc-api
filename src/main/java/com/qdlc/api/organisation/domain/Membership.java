@@ -66,7 +66,7 @@ public class Membership {
     return membership;
   }
 
-  public boolean isActive() {
+  public boolean isActiveOrPending() {
     return status == MembershipStatus.PENDING || status == MembershipStatus.ACTIVE;
   }
 
@@ -80,25 +80,39 @@ public class Membership {
     grantRole(OrganizationRole.MEMBER, null);
   }
 
-  /** Approves the request: PENDING/ACTIVE -> ACTIVE. */
+  /** Approves a pending request: PENDING -> ACTIVE. */
   public void approve(User by) {
+    requireStatus(MembershipStatus.PENDING);
     changeStatus(MembershipStatus.ACTIVE, null, by);
   }
 
-  /** Revokes the membership with a reason: PENDING/ACTIVE -> REVOKED. */
+  /** Rejects a pending request (the user never became a member). */
+  public void reject(User by) {
+    requireStatus(MembershipStatus.PENDING);
+    changeStatus(MembershipStatus.REJECTED, null, by);
+  }
+
+  /** Revokes an active membership (removes an existing member). */
   public void revoke(String reason, User by) {
+    requireStatus(MembershipStatus.ACTIVE);
     changeStatus(MembershipStatus.REVOKED, reason, by);
   }
 
-  /** The member cancels their own membership: PENDING/ACTIVE -> CANCELLED. */
+  /** The member cancels their own membership. */
   public void cancel(User by) {
+    if (!isActiveOrPending()) {
+      throw new InvalidMembershipStatusException(id, status);
+    }
     changeStatus(MembershipStatus.CANCELLED, null, by);
   }
 
-  private void changeStatus(MembershipStatus newStatus, String reason, User by) {
-    if (status == MembershipStatus.REVOKED || status == MembershipStatus.CANCELLED) {
+  private void requireStatus(MembershipStatus expected) {
+    if (status != expected) {
       throw new InvalidMembershipStatusException(id, status);
     }
+  }
+
+  private void changeStatus(MembershipStatus newStatus, String reason, User by) {
     this.status = newStatus;
     this.statusReason = reason;
     this.statusChangedBy = by;
