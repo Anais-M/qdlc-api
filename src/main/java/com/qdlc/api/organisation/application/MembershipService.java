@@ -2,6 +2,9 @@ package com.qdlc.api.organisation.application;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.application.dto.MembershipResponseDto;
+import com.qdlc.api.organisation.application.event.MembershipApprovedEvent;
+import com.qdlc.api.organisation.application.event.MembershipRejectedEvent;
+import com.qdlc.api.organisation.application.event.OrganizationRejectedEvent;
 import com.qdlc.api.organisation.application.exception.AlreadyMemberException;
 import com.qdlc.api.organisation.domain.Membership;
 import com.qdlc.api.organisation.domain.MembershipRepository;
@@ -10,6 +13,7 @@ import com.qdlc.api.organisation.domain.OrganizationRepository;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +27,7 @@ public class MembershipService {
   private final OrganizationRepository organizationRepository;
   private final MembershipMapper membershipMapper;
   private final MembershipPolicy membershipPolicy;
+  private final ApplicationEventPublisher eventPublisher;
 
   /** The current user requests to join an organization. */
   @Transactional
@@ -68,6 +73,9 @@ public class MembershipService {
     }
     membership.approve(admin);
     log.info("Membership {} approved by user {}", id, admin.getId());
+
+    eventPublisher.publishEvent(
+            new MembershipApprovedEvent(membership.getUser().getId(), membership.getOrganization().getName()));
     return membershipMapper.toDto(membershipRepository.save(membership));
   }
 
@@ -78,6 +86,8 @@ public class MembershipService {
       throw new AccessDeniedException("Not allowed to revoke this membership");
     }
     membership.revoke(reason, admin);
+    eventPublisher.publishEvent(
+            new MembershipRejectedEvent(membership.getUser().getId(), membership.getOrganization().getName()));
     log.info("Membership {} revoked by user {}", id, admin.getId());
     return membershipMapper.toDto(membershipRepository.save(membership));
   }
