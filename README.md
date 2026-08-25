@@ -2,6 +2,74 @@
 
 API de réservation de parties de jeu de rôle sur table (« Que Des Lancers Critiques »).
 
+## Architecture
+
+Le projet suit une **architecture hexagonale** (ports & adapters) "light" :
+La logique métier est isolée de l'implémentation technique avec simplifications adaptées à la taille du projet.
+
+### Organisation
+
+Le code est découpé par **contexte métier** (`tabletop`, `booking`, `organisation`,
+`notification`, `identity`). Chaque contexte a les mêmes couches :
+
+- `domain` : les entités et les règles métier, sans dépendance au web ;
+- `application` : les cas d'usage ;
+- `infrastructure` : les adapters techniques (accès base, autres contextes) ;
+- `presentation` : les controllers REST.
+
+La règle : les dépendances pointent toujours **vers l'intérieur**. Un controller dépend
+d'un cas d'usage (une interface), jamais d'une classe de service concrète.
+
+Dans `application`, les interfaces d'entrée et de sortie sont séparées :
+
+- `port/in` — les cas d'usage exposés (ce qu'on peut demander à l'appli) ;
+- `port/out` — ce dont l'appli a besoin de l'extérieur ;
+- `service` — l'implémentation des cas d'usage.
+
+### Cas d'usage : `UseCase` et `Query`
+
+Chaque action est une petite interface dédiée, en distinguant les deux natures :
+
+- `...UseCase` pour les **écritures** (`CreateGameUseCase`, `DeleteGameUseCase`…) ;
+- `...Query` pour les **lectures** (`GetGameQuery`, `ListGamesQuery`), en
+  `@Transactional(readOnly = true)`.
+
+Un controller n'injecte que les cas d'usage dont il se sert.
+
+### Ports sortants
+
+Ce dont un contexte a besoin de l'extérieur passe par une interface `...Port`
+(`OrganizationLookupPort`, `GameLookupPort`), implémentée par un adapter dans
+`infrastructure`. Exception assumée : les repositories gardent le nom `...Repository`
+(Spring Data), parce que c'est déjà un nom de port clair.
+
+### Un service par agrégat, sauf exception
+
+Plutôt qu'une classe par cas d'usage (vite verbeux sur du CRUD), le projet garde **un service
+cohésif par agrégat** : `GameService` fait list / get / update / delete. Un cas d'usage est
+extrait dans sa propre classe seulement quand il a une vraie complexité et des dépendances
+différentes, par exemple `CreateGameService` (association, sessions…). Le découpage se fait sur
+la cohésion, pas sur le nombre de méthodes.
+
+### Raccourcis assumés
+
+Comme c'est un **monolithe modulaire** et pas un système en microservices, certaines choses
+sont volontairement simplifiées :
+
+- **DTO partagés** entre le web et les cas d'usage tant que leur forme est identique
+  (pas d'objets `Command` dupliqués) ;
+- **entités JPA = entités du domaine** (pas de couche de mapping séparée) ;
+- **références directes entre contextes** : une `Registration` pointe l'entité `Game`,
+  un `Game` pointe l'`Organization`. Le couplage reste acceptable à cette échelle.
+
+### Temps réel (notifications)
+
+Les notifications sont déclenchées par des **événements applicatifs** émis une fois la
+transaction committée (`@TransactionalEventListener(AFTER_COMMIT)`), puis poussées au
+client en **SSE** (Server-Sent Events). La notification est d'abord persistée, puis
+envoyée seulement après le commit réel : on ne notifie jamais quelque chose qui n'aurait
+pas été sauvegardé.
+
 ## Prérequis
 
 - Java 21

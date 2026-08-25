@@ -1,6 +1,6 @@
 package com.qdlc.api.booking.infrastructure;
 
-import com.qdlc.api.booking.application.GameLookup;
+import com.qdlc.api.booking.application.GameLookupPort;
 import com.qdlc.api.tabletop.domain.GameRepository;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import lombok.RequiredArgsConstructor;
@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-class GameLookupAdapter implements GameLookup {
+class GameLookupAdapter implements GameLookupPort {
 
   private final GameRepository gameRepository;
 

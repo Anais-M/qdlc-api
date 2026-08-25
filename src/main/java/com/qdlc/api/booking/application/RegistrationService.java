@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RegistrationService {
   private final RegistrationRepository registrationRepository;
-  private final GameLookup gameLookup;
+  private final GameLookupPort gameLookup;
 
   @Transactional
   public void register(User player, Long gameId) {

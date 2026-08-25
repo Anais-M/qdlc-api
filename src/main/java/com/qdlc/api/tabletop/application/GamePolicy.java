@@ -1,6 +1,7 @@
 package com.qdlc.api.tabletop.application;
 
 import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.tabletop.application.port.out.OrganizationAccessPort;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class GamePolicy {
-  private final OrganizationAccess organizationAccess;
+  private final OrganizationAccessPort organizationAccess;
 
   /** Editing a game's content is reserved to its author (the game master). */
   public boolean canEdit(User user, Game game) {

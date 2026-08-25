@@ -1,13 +1,13 @@
 package com.qdlc.api.tabletop.infrastructure;
 
 import com.qdlc.api.organisation.application.MembershipPolicy;
-import com.qdlc.api.tabletop.application.OrganizationAccess;
+import com.qdlc.api.tabletop.application.port.out.OrganizationAccessPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-class OrganizationAccessAdapter implements OrganizationAccess {
+class OrganizationAccessAdapter implements OrganizationAccessPort {
 
   private final MembershipPolicy membershipPolicy;
 

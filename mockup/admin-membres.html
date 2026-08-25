@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QDLC — Espace association · Membres</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: {
+        slate: { 950:'#12161F', 900:'#161C27', 850:'#1C2330', 800:'#222A3A', 700:'#2D3646', 600:'#3B4457' },
+        gold:  { DEFAULT:'#EBBB55', 300:'#F4D488', 400:'#EFC96E', 500:'#EBBB55' },
+        ok:    { DEFAULT:'#67B48A' },
+        warn:  { DEFAULT:'#E4B65C' },
+        bad:   { DEFAULT:'#D06A62' },
+        mist:  { DEFAULT:'#E7EAF1', muted:'#98A1B3', dim:'#697285' },
+      },
+      fontFamily: { display:['Cinzel','serif'], sans:['Outfit','ui-sans-serif','system-ui'] },
+    } } };
+  </script>
+  <style>
+    body { background:#161C27; }
+    ::-webkit-scrollbar { width:10px; height:10px; }
+    ::-webkit-scrollbar-thumb { background:#222A3A; border-radius:20px; border:2px solid #161C27; }
+    .navi { transition: color .15s, background .15s; }
+    .navi:hover { background: rgba(255,255,255,.03); color:#E7EAF1; }
+    .navi.active { color:#F4D488; background: rgba(235,187,85,.08); }
+    .navi.active::before { content:''; position:absolute; left:0; top:6px; bottom:6px; width:3px; border-radius:0 3px 3px 0; background:#EBBB55; }
+    tbody tr { transition: background .15s; }
+    tbody tr:hover { background: rgba(255,255,255,.025); }
+    .tab { transition: color .15s, border-color .15s; }
+    .tab:hover { color:#E7EAF1; }
+    .btn-a { transition: all .15s; }
+  </style>
+</head>
+<body class="font-sans text-mist antialiased">
+  <div class="flex min-h-screen">
+
+    <!-- ░░ SIDEBAR ░░ -->
+    <aside class="w-[248px] shrink-0 bg-slate-950 border-r border-white/[.06] flex flex-col">
+      <div class="h-[62px] flex items-center gap-2.5 px-5 border-b border-white/[.06]">
+        <svg viewBox="0 0 100 100" class="w-7 h-7 text-gold-500"><polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><text x="50" y="64" text-anchor="middle" font-family="Cinzel" font-size="30" font-weight="700" fill="currentColor">20</text></svg>
+        <div class="leading-none"><div class="font-display font-700 tracking-[.16em] text-[13px]">QDLC</div><div class="text-[9.5px] tracking-[.28em] uppercase text-mist-dim mt-1">Espace asso</div></div>
+      </div>
+
+      <!-- asso context -->
+      <div class="px-4 py-4 border-b border-white/[.06]">
+        <button class="w-full flex items-center gap-3 p-2.5 rounded-lg bg-slate-850 border border-white/[.06] hover:border-gold-500/30 transition text-left">
+          <span class="w-8 h-8 rounded-md bg-gradient-to-br from-gold-400 to-bad grid place-items-center text-[13px] font-700 text-slate-950 font-display">D</span>
+          <span class="flex-1 min-w-0"><span class="block text-[13px] font-600 truncate">Les Dés Critiques</span><span class="block text-[11px] text-mist-dim">Lyon · 24 membres</span></span>
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-mist-dim" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m8 9 4-4 4 4m0 6-4 4-4-4"/></svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 py-3 text-[13.5px]">
+        <a href="#" class="navi relative flex items-center gap-3 mx-2 px-3 py-2.5 rounded-lg text-mist-muted"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tableau de bord</a>
+        <a href="#" class="navi active relative flex items-center gap-3 mx-2 px-3 py-2.5 rounded-lg"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" d="M3.5 20a5.5 5.5 0 0 1 11 0M16 11a3 3 0 1 0-1-5.8M18 20a5 5 0 0 0-3-4.6"/></svg>Membres</a>
+        <a href="#" class="navi relative flex items-center gap-3 mx-2 px-3 py-2.5 rounded-lg text-mist-muted"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Parties</a>
+        <a href="#" class="navi relative flex items-center justify-between gap-3 mx-2 px-3 py-2.5 rounded-lg text-mist-muted">
+          <span class="flex items-center gap-3"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v3m8-3v3M9 15l2 2 4-4"/></svg>Sessions à valider</span>
+          <span class="min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-warn/20 text-warn text-[10.5px] font-600">5</span>
+        </a>
+        <a href="#" class="navi relative flex items-center gap-3 mx-2 px-3 py-2.5 rounded-lg text-mist-muted"><svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1l-.3-2.5h-4l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1Z"/></svg>Paramètres</a>
+      </nav>
+
+      <div class="p-3 border-t border-white/[.06]">
+        <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/[.03] transition cursor-pointer">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-bad grid place-items-center text-[12px] font-700 text-slate-950 font-display">A</span>
+          <span class="flex-1 min-w-0"><span class="block text-[12.5px] font-600 truncate">Anaïs Mourat</span><span class="block text-[10.5px] text-gold-400">Admin d'association</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ░░ MAIN ░░ -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- topbar -->
+      <header class="h-[62px] shrink-0 border-b border-white/[.06] flex items-center px-7 gap-4">
+        <div class="text-[12px] text-mist-dim flex items-center gap-2">Les Dés Critiques <span class="text-mist-dim/50">/</span> <span class="text-mist-muted">Membres</span></div>
+        <div class="ml-auto flex items-center gap-3">
+          <button class="relative w-9 h-9 grid place-items-center rounded-lg border border-white/[.06] hover:border-gold-500/30 transition text-mist-muted hover:text-mist"><svg viewBox="0 0 24 24" class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"/></svg><span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-bad"></span></button>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-auto px-7 py-7">
+        <!-- page head -->
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <h1 class="font-display font-700 text-[24px] tracking-wide text-mist">Membres</h1>
+            <p class="text-[13px] text-mist-muted mt-1.5">Gère les adhésions, valide les demandes et attribue les rôles.</p>
+          </div>
+          <button class="btn-a px-4 py-2.5 rounded-lg bg-gold-500 text-slate-950 text-[13px] font-600 hover:bg-gold-400 flex items-center gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>Inviter un membre</button>
+        </div>
+
+        <!-- stat strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="bg-slate-850 border border-white/[.06] rounded-xl px-4 py-3.5"><div class="text-[11px] text-mist-dim uppercase tracking-wide">Total</div><div class="text-[22px] font-600 mt-1">24</div></div>
+          <div class="bg-slate-850 border border-warn/25 rounded-xl px-4 py-3.5"><div class="text-[11px] text-warn uppercase tracking-wide">En attente</div><div class="text-[22px] font-600 mt-1 text-warn">3</div></div>
+          <div class="bg-slate-850 border border-white/[.06] rounded-xl px-4 py-3.5"><div class="text-[11px] text-mist-dim uppercase tracking-wide">Actifs</div><div class="text-[22px] font-600 mt-1">20</div></div>
+          <div class="bg-slate-850 border border-white/[.06] rounded-xl px-4 py-3.5"><div class="text-[11px] text-mist-dim uppercase tracking-wide">Maîtres de jeu</div><div class="text-[22px] font-600 mt-1">6</div></div>
+        </div>
+
+        <!-- toolbar -->
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <div class="flex items-center gap-1 text-[13px]">
+            <button class="tab px-3 py-1.5 rounded-lg text-mist border-b-2 border-gold-500">Tous <span class="text-mist-dim">24</span></button>
+            <button class="tab px-3 py-1.5 rounded-lg text-mist-muted border-b-2 border-transparent">En attente <span class="text-warn">3</span></button>
+            <button class="tab px-3 py-1.5 rounded-lg text-mist-muted border-b-2 border-transparent">Actifs <span class="text-mist-dim">20</span></button>
+            <button class="tab px-3 py-1.5 rounded-lg text-mist-muted border-b-2 border-transparent">Révoqués <span class="text-mist-dim">1</span></button>
+          </div>
+          <label class="ml-auto flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-850 border border-white/[.06] text-[13px] w-64 focus-within:border-gold-500/40 transition">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-mist-dim shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+            <input placeholder="Rechercher un membre…" class="bg-transparent outline-none w-full text-mist placeholder:text-mist-dim" />
+          </label>
+        </div>
+
+        <!-- table -->
+        <div class="bg-slate-850 border border-white/[.06] rounded-xl overflow-hidden">
+          <table class="w-full text-[13.5px] border-collapse">
+            <thead>
+              <tr class="text-left text-[11px] uppercase tracking-wider text-mist-dim border-b border-white/[.06]">
+                <th class="font-500 px-5 py-3">Membre</th>
+                <th class="font-500 px-5 py-3">Rôles</th>
+                <th class="font-500 px-5 py-3">Statut</th>
+                <th class="font-500 px-5 py-3">Membre depuis</th>
+                <th class="font-500 px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[.05]">
+
+              <!-- PENDING rows (amber accent) -->
+              <tr class="relative">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-lg bg-slate-800 grid place-items-center text-[12px] font-600 text-warn shrink-0">TM</span><div><div class="font-500 text-mist">Théo Marchand</div><div class="text-[12px] text-mist-dim">theo.marchand@mail.fr</div></div></div></td>
+                <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md bg-white/[.05] text-mist-muted text-[11.5px]">Membre</span></td>
+                <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warn/12 text-warn text-[11.5px] font-500"><span class="w-1.5 h-1.5 rounded-full bg-warn"></span>En attente</span></td>
+                <td class="px-5 py-3.5 text-mist-muted">Demandé il y a 2 j</td>
+                <td class="px-5 py-3.5"><div class="flex items-center justify-end gap-2"><button class="btn-a px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 text-[12.5px] font-600 hover:bg-gold-400">Approuver</button><button class="btn-a px-3 py-1.5 rounded-lg border border-white/10 text-mist-muted text-[12.5px] hover:border-bad/40 hover:text-bad">Refuser</button></div></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-lg bg-slate-800 grid place-items-center text-[12px] font-600 text-warn shrink-0">SK</span><div><div class="font-500 text-mist">Sarah Kaci</div><div class="text-[12px] text-mist-dim">s.kaci@mail.fr</div></div></div></td>
+                <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md bg-white/[.05] text-mist-muted text-[11.5px]">Membre</span></td>
+                <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warn/12 text-warn text-[11.5px] font-500"><span class="w-1.5 h-1.5 rounded-full bg-warn"></span>En attente</span></td>
+                <td class="px-5 py-3.5 text-mist-muted">Demandé il y a 1 j</td>
+                <td class="px-5 py-3.5"><div class="flex items-center justify-end gap-2"><button class="btn-a px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 text-[12.5px] font-600 hover:bg-gold-400">Approuver</button><button class="btn-a px-3 py-1.5 rounded-lg border border-white/10 text-mist-muted text-[12.5px] hover:border-bad/40 hover:text-bad">Refuser</button></div></td>
+              </tr>
+
+              <!-- ACTIVE rows -->
+              <tr>
+                <td class="px-5 py-3.5"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-lg bg-slate-800 grid place-items-center text-[12px] font-600 text-gold-300 shrink-0">CR</span><div><div class="font-500 text-mist flex items-center gap-2">Camille Roy <span class="px-1.5 py-0.5 rounded bg-white/[.06] text-[10px] text-mist-dim">vous</span></div><div class="text-[12px] text-mist-dim">camille.roy@mail.fr</div></div></div></td>
+                <td class="px-5 py-3.5"><div class="flex gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/[.05] text-mist-muted text-[11.5px]">Membre</span><span class="px-2 py-0.5 rounded-md bg-gold-500/12 text-gold-300 text-[11.5px]">MJ</span><span class="px-2 py-0.5 rounded-md bg-gold-500/20 text-gold-300 text-[11.5px] font-600">Admin</span></div></td>
+                <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ok/12 text-ok text-[11.5px] font-500"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span>Actif</span></td>
+                <td class="px-5 py-3.5 text-mist-muted">Janv. 2025</td>
+                <td class="px-5 py-3.5 text-right"><button class="w-8 h-8 rounded-lg hover:bg-white/[.05] text-mist-dim hover:text-mist transition grid place-items-center ml-auto"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-lg bg-slate-800 grid place-items-center text-[12px] font-600 text-gold-300 shrink-0">IB</span><div><div class="font-500 text-mist">Inès Bonnet</div><div class="text-[12px] text-mist-dim">ines.bonnet@mail.fr</div></div></div></td>
+                <td class="px-5 py-3.5"><div class="flex gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/[.05] text-mist-muted text-[11.5px]">Membre</span><span class="px-2 py-0.5 rounded-md bg-gold-500/12 text-gold-300 text-[11.5px]">MJ</span></div></td>
+                <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ok/12 text-ok text-[11.5px] font-500"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span>Actif</span></td>
+                <td class="px-5 py-3.5 text-mist-muted">Mars 2025</td>
+                <td class="px-5 py-3.5 text-right"><button class="w-8 h-8 rounded-lg hover:bg-white/[.05] text-mist-dim hover:text-mist transition grid place-items-center ml-auto"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-lg bg-slate-800 grid place-items-center text-[12px] font-600 text-mist-muted shrink-0">MP</span><div><div class="font-500 text-mist">Marc Petit</div><div class="text-[12px] text-mist-dim">marc.petit@mail.fr</div></div></div></td>
+                <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md bg-white/[.05] text-mist-muted text-[11.5px]">Membre</span></td>
+                <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ok/12 text-ok text-[11.5px] font-500"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span>Actif</span></td>
+                <td class="px-5 py-3.5 text-mist-muted">Juin 2025</td>
+                <td class="px-5 py-3.5 text-right"><button class="w-8 h-8 rounded-lg hover:bg-white/[.05] text-mist-dim hover:text-mist transition grid place-items-center ml-auto"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+              </tr>
+
+              <!-- REVOKED row (muted) -->
+              <tr class="opacity-70">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-lg bg-slate-800 grid place-items-center text-[12px] font-600 text-mist-dim shrink-0">JF</span><div><div class="font-500 text-mist-muted line-through decoration-white/20">Julie Fontaine</div><div class="text-[12px] text-mist-dim">julie.f@mail.fr</div></div></div></td>
+                <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md bg-white/[.04] text-mist-dim text-[11.5px]">Membre</span></td>
+                <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-bad/12 text-bad text-[11.5px] font-500"><span class="w-1.5 h-1.5 rounded-full bg-bad"></span>Révoquée</span></td>
+                <td class="px-5 py-3.5 text-mist-dim">Retirée le 12 août</td>
+                <td class="px-5 py-3.5 text-right"><button class="px-3 py-1.5 rounded-lg border border-white/10 text-mist-muted text-[12.5px] hover:border-gold-500/40 hover:text-gold-300 transition">Réintégrer</button></td>
+              </tr>
+
+            </tbody>
+          </table>
+
+          <!-- pagination -->
+          <div class="flex items-center justify-between px-5 py-3.5 border-t border-white/[.06] text-[12.5px] text-mist-muted">
+            <span>1–6 sur 24 membres</span>
+            <div class="flex items-center gap-1.5">
+              <button class="w-8 h-8 rounded-lg border border-white/[.06] grid place-items-center text-mist-dim hover:text-mist hover:border-gold-500/30 transition"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m15 6-6 6 6 6"/></svg></button>
+              <button class="w-8 h-8 rounded-lg bg-gold-500/12 text-gold-300 grid place-items-center text-[12.5px] font-600">1</button>
+              <button class="w-8 h-8 rounded-lg hover:bg-white/[.05] text-mist-muted grid place-items-center text-[12.5px]">2</button>
+              <button class="w-8 h-8 rounded-lg hover:bg-white/[.05] text-mist-muted grid place-items-center text-[12.5px]">3</button>
+              <button class="w-8 h-8 rounded-lg border border-white/[.06] grid place-items-center text-mist-dim hover:text-mist hover:border-gold-500/30 transition"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
