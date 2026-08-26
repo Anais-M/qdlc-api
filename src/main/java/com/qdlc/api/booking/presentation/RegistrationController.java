@@ -1,6 +1,7 @@
 package com.qdlc.api.booking.presentation;
 
-import com.qdlc.api.booking.application.RegistrationService;
+import com.qdlc.api.booking.application.port.in.RegisterToGameUseCase;
+import com.qdlc.api.booking.application.port.in.UnregisterFromGameUseCase;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.shared.security.CurrentUser;
 import lombok.AllArgsConstructor;
@@ -20,14 +21,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/games/{gameId}/registrations")
 public class RegistrationController {
 
-  private final RegistrationService registrationService;
+  private final RegisterToGameUseCase registerToGame;
+  private final UnregisterFromGameUseCase unregisterFromGame;
 
   /** Registers the current user to a game. */
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public void register(@CurrentUser User currentUser, final @PathVariable Long gameId) {
     log.info("POST /api/games/{}/registrations by user {}", gameId, currentUser.getId());
-    registrationService.register(currentUser, gameId);
+    registerToGame.register(currentUser, gameId);
   }
 
   /** Cancels the current user's own registration to a game. */
@@ -35,6 +37,6 @@ public class RegistrationController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void unregister(@CurrentUser User currentUser, final @PathVariable Long gameId) {
     log.info("DELETE /api/games/{}/registrations by user {}", gameId, currentUser.getId());
-    registrationService.unregister(currentUser, gameId);
+    unregisterFromGame.unregister(currentUser, gameId);
   }
 }

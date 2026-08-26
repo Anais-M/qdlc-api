@@ -1,4 +1,4 @@
-package com.qdlc.api.booking.application;
+package com.qdlc.api.booking.application.exception;
 
 import com.qdlc.api.shared.error.ApiException;
 import org.springframework.http.HttpStatus;

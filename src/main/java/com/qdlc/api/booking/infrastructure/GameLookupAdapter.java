@@ -1,6 +1,6 @@
 package com.qdlc.api.booking.infrastructure;
 
-import com.qdlc.api.booking.application.GameLookupPort;
+import com.qdlc.api.booking.application.port.out.GameLookupPort;
 import com.qdlc.api.tabletop.domain.GameRepository;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import lombok.RequiredArgsConstructor;

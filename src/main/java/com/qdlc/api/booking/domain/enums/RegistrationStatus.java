@@ -1,4 +1,4 @@
-package com.qdlc.api.booking.domain;
+package com.qdlc.api.booking.domain.enums;
 
 public enum RegistrationStatus {
   PENDING, // created, pending approval or rejection

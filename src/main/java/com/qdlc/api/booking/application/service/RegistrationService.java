@@ -1,8 +1,13 @@
-package com.qdlc.api.booking.application;
+package com.qdlc.api.booking.application.service;
 
+import com.qdlc.api.booking.application.exception.AlreadyRegisteredException;
+import com.qdlc.api.booking.application.exception.NotRegisteredException;
+import com.qdlc.api.booking.application.port.in.RegisterToGameUseCase;
+import com.qdlc.api.booking.application.port.in.UnregisterFromGameUseCase;
+import com.qdlc.api.booking.application.port.out.GameLookupPort;
 import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.booking.domain.RegistrationRepository;
-import com.qdlc.api.booking.domain.RegistrationStatus;
+import com.qdlc.api.booking.domain.enums.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import java.util.List;
@@ -14,10 +19,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @AllArgsConstructor
 @Service
-public class RegistrationService {
+public class RegistrationService implements RegisterToGameUseCase, UnregisterFromGameUseCase {
   private final RegistrationRepository registrationRepository;
   private final GameLookupPort gameLookup;
 
+  @Override
   @Transactional
   public void register(User player, Long gameId) {
     Game game = gameLookup.getById(gameId);
@@ -40,6 +46,7 @@ public class RegistrationService {
     log.info("Player {} registered (PENDING) on game {}", player.getId(), gameId);
   }
 
+  @Override
   @Transactional
   public void unregister(User player, Long gameId) {
     List<RegistrationStatus> validStatus =

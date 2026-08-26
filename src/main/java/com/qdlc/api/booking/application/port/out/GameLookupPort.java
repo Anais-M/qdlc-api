@@ -1,4 +1,4 @@
-package com.qdlc.api.booking.application;
+package com.qdlc.api.booking.application.port.out;
 
 import com.qdlc.api.tabletop.domain.entity.Game;
 

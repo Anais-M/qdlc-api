@@ -1,5 +1,6 @@
 package com.qdlc.api.booking.domain;
 
+import com.qdlc.api.booking.domain.enums.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import java.util.List;
