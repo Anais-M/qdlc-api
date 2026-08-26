@@ -1,11 +1,19 @@
-package com.qdlc.api.organisation.application;
+package com.qdlc.api.organisation.application.service;
 
 import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.organisation.application.MembershipMapper;
+import com.qdlc.api.organisation.application.MembershipPolicy;
 import com.qdlc.api.organisation.application.dto.MembershipResponseDto;
 import com.qdlc.api.organisation.application.event.MembershipApprovedEvent;
 import com.qdlc.api.organisation.application.event.MembershipRejectedEvent;
 import com.qdlc.api.organisation.application.event.MembershipRevokedEvent;
 import com.qdlc.api.organisation.application.exception.AlreadyMemberException;
+import com.qdlc.api.organisation.application.port.in.ApproveMembershipUseCase;
+import com.qdlc.api.organisation.application.port.in.CancelMembershipUseCase;
+import com.qdlc.api.organisation.application.port.in.JoinOrganizationUseCase;
+import com.qdlc.api.organisation.application.port.in.ListMembershipsQuery;
+import com.qdlc.api.organisation.application.port.in.RejectMembershipUseCase;
+import com.qdlc.api.organisation.application.port.in.RevokeMembershipUseCase;
 import com.qdlc.api.organisation.domain.Membership;
 import com.qdlc.api.organisation.domain.MembershipRepository;
 import com.qdlc.api.organisation.domain.Organization;
@@ -21,7 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @AllArgsConstructor
 @Service
-public class MembershipService {
+public class MembershipService
+    implements JoinOrganizationUseCase,
+        ListMembershipsQuery,
+        ApproveMembershipUseCase,
+        RejectMembershipUseCase,
+        RevokeMembershipUseCase,
+        CancelMembershipUseCase {
 
   private final MembershipRepository membershipRepository;
   private final OrganizationRepository organizationRepository;
@@ -30,6 +44,7 @@ public class MembershipService {
   private final ApplicationEventPublisher eventPublisher;
 
   /** The current user requests to join an organization. */
+  @Override
   @Transactional
   public MembershipResponseDto join(User user, Long organizationId) {
     Organization organization = organizationRepository.getByIdOrThrow(organizationId);
@@ -52,6 +67,8 @@ public class MembershipService {
     return membershipMapper.toDto(saved);
   }
 
+  @Override
+  @Transactional(readOnly = true)
   public List<MembershipResponseDto> listForOrganization(User actor, Long organizationId) {
     if (!membershipPolicy.canListMemberships(actor, organizationId)) {
       throw new AccessDeniedException("Not allowed to list this organization's memberships");
@@ -61,10 +78,7 @@ public class MembershipService {
         .toList();
   }
 
-  public MembershipResponseDto get(Long id) {
-    return membershipMapper.toDto(membershipRepository.getByIdOrThrow(id));
-  }
-
+  @Override
   @Transactional
   public MembershipResponseDto approve(User admin, Long id) {
     Membership membership = membershipRepository.getByIdOrThrow(id);
@@ -80,6 +94,7 @@ public class MembershipService {
     return membershipMapper.toDto(membershipRepository.save(membership));
   }
 
+  @Override
   @Transactional
   public MembershipResponseDto reject(User admin, Long id) {
     Membership membership = membershipRepository.getByIdOrThrow(id);
@@ -95,6 +110,7 @@ public class MembershipService {
     return membershipMapper.toDto(membershipRepository.save(membership));
   }
 
+  @Override
   @Transactional
   public MembershipResponseDto revoke(User admin, Long id, String reason) {
     Membership membership = membershipRepository.getByIdOrThrow(id);
@@ -110,6 +126,7 @@ public class MembershipService {
     return membershipMapper.toDto(membershipRepository.save(membership));
   }
 
+  @Override
   @Transactional
   public MembershipResponseDto cancel(User user, Long id) {
     Membership membership = membershipRepository.getByIdOrThrow(id);

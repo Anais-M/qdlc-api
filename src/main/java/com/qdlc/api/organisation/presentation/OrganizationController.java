@@ -1,9 +1,11 @@
 package com.qdlc.api.organisation.presentation;
 
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.organisation.application.OrganizationService;
 import com.qdlc.api.organisation.application.dto.CreateOrganizationRequestDto;
 import com.qdlc.api.organisation.application.dto.OrganizationResponseDto;
+import com.qdlc.api.organisation.application.port.in.CreateOrganizationUseCase;
+import com.qdlc.api.organisation.application.port.in.GetOrganizationQuery;
+import com.qdlc.api.organisation.application.port.in.ListOrganizationsQuery;
 import com.qdlc.api.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -25,25 +27,27 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/organizations")
 public class OrganizationController {
 
-  private final OrganizationService organizationService;
+  private final CreateOrganizationUseCase createOrganization;
+  private final GetOrganizationQuery getOrganization;
+  private final ListOrganizationsQuery listOrganizations;
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public OrganizationResponseDto create(
       final @CurrentUser User user, final @RequestBody @Valid CreateOrganizationRequestDto dto) {
     log.info("POST /api/organizations called with {}", dto.name());
-    return organizationService.create(dto, user);
+    return createOrganization.create(dto, user);
   }
 
   @GetMapping("/{id}")
   public OrganizationResponseDto get(final @PathVariable Long id) {
     log.info("GET /api/organizations/{} called", id);
-    return organizationService.get(id);
+    return getOrganization.get(id);
   }
 
   @GetMapping
   public List<OrganizationResponseDto> getAll() {
     log.info("GET /api/organizations called");
-    return organizationService.getAll();
+    return listOrganizations.getAll();
   }
 }
