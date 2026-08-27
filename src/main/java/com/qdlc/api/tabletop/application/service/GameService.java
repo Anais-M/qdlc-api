@@ -3,7 +3,6 @@ package com.qdlc.api.tabletop.application.service;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.tabletop.application.GameMapper;
 import com.qdlc.api.tabletop.application.GamePolicy;
-import com.qdlc.api.tabletop.application.SessionMapper;
 import com.qdlc.api.tabletop.application.dto.GameResponseDto;
 import com.qdlc.api.tabletop.application.dto.UpdateGameRequestDto;
 import com.qdlc.api.tabletop.application.port.in.DeleteGameUseCase;
@@ -33,7 +32,6 @@ public class GameService
     implements ListGamesQuery, GetGameQuery, UpdateGameUseCase, DeleteGameUseCase {
   private final GameRepository gameRepository;
   private final GameMapper gameMapper;
-  private final SessionMapper sessionMapper;
   private final GamePolicy gamePolicy;
 
   @Override
@@ -58,12 +56,11 @@ public class GameService
     if (!gamePolicy.canEdit(currentUser, gameEntity)) {
       throw new AccessDeniedException("You are not allowed to modify this game");
     }
-    gameMapper.update(updateGameDto, gameEntity);
-
-    if (updateGameDto.sessions() != null) {
-      gameEntity.getSessions().clear();
-      updateGameDto.sessions().forEach(dto -> gameEntity.addSession(sessionMapper.toEntity(dto)));
-    }
+    gameEntity.update(
+        updateGameDto.name(),
+        updateGameDto.description(),
+        updateGameDto.minPlayers(),
+        updateGameDto.nbPlayers());
 
     log.info("Game updated: {}", gameEntity.getId());
     return gameMapper.toDto(gameEntity);

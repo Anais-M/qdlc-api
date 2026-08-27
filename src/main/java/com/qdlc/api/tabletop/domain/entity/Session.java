@@ -6,14 +6,16 @@ import com.qdlc.api.tabletop.domain.exception.InvalidSessionException;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Getter
-@Setter
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(
@@ -41,9 +43,10 @@ public class Session {
   /** Set only for booked sessions; null for free-location ones. */
   @ManyToOne private Slot slot;
 
+  @Builder.Default
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 20)
-  private SessionStatus status = SessionStatus.CONFIRMED;
+  private SessionStatus status = SessionStatus.PROPOSED;
 
   @CreationTimestamp
   @Column(updatable = false)
@@ -72,12 +75,29 @@ public class Session {
       throw new InvalidSessionException("La session doit être planifiée dans le futur");
     }
 
-    Session session = new Session();
-    session.game = game;
-    session.slot = slot;
-    session.sessionDate = date;
-    session.sessionStartAt = startAt;
-    session.status = SessionStatus.PENDING;
-    return session;
+    return Session.builder()
+        .game(game)
+        .slot(slot)
+        .sessionDate(date)
+        .sessionStartAt(startAt)
+        .status(SessionStatus.PROPOSED)
+        .build();
+  }
+
+  /** Creates a free-location session (public game only), confirmed by default. */
+  public static Session createFree(Game game, LocalDateTime sessionStartAt, String location) {
+    if (game.getOrganization() != null) {
+      throw new InvalidSessionException(
+          "Une partie rattachée à une association doit réserver un créneau");
+    }
+    if (sessionStartAt.isBefore(LocalDateTime.now())) {
+      throw new InvalidSessionException("La session doit être planifiée dans le futur");
+    }
+    return Session.builder()
+        .game(game)
+        .sessionStartAt(sessionStartAt)
+        .location(location)
+        .status(SessionStatus.CONFIRMED)
+        .build();
   }
 }

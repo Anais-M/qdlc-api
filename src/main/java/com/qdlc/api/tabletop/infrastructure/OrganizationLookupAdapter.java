@@ -13,7 +13,7 @@ class OrganizationLookupAdapter implements OrganizationLookupPort {
   private final OrganizationRepository organizationRepository;
 
   @Override
-  public Organization getById(Long organizationId) {
+  public Organization getByIdOrThrow(Long organizationId) {
     return organizationRepository.getByIdOrThrow(organizationId);
   }
 }

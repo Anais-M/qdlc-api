@@ -3,7 +3,6 @@ package com.qdlc.api.tabletop.application.service;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.tabletop.application.GameMapper;
-import com.qdlc.api.tabletop.application.SessionMapper;
 import com.qdlc.api.tabletop.application.dto.CreateGameRequestDto;
 import com.qdlc.api.tabletop.application.dto.GameResponseDto;
 import com.qdlc.api.tabletop.application.port.in.CreateGameUseCase;
@@ -26,7 +25,6 @@ public class CreateGameService implements CreateGameUseCase {
   private final GameRepository gameRepository;
   private final GameSystemRepository gameSystemRepository;
   private final GameMapper gameMapper;
-  private final SessionMapper sessionMapper;
   private final OrganizationAccessPort organizationAccess;
   private final OrganizationLookupPort organizationLookup;
 
@@ -37,17 +35,20 @@ public class CreateGameService implements CreateGameUseCase {
 
     GameSystem system = gameSystemRepository.getByIdOrThrow(gameDto.gameSystemId());
     Game entity;
+
     if (gameDto.organizationId() != null) {
       boolean isGM =
           organizationAccess.canCreateGameFor(gameMaster.getId(), gameDto.organizationId());
       if (!isGM) {
         throw new AccessDeniedException("Pas autorisé à créer une partie pour l'association");
       }
-      Organization organization = organizationLookup.getById(gameDto.organizationId());
+      Organization organization = organizationLookup.getByIdOrThrow(gameDto.organizationId());
+
       entity =
           Game.createForOrganization(
               gameDto.name(),
               gameDto.description(),
+              gameDto.minPlayers(),
               gameDto.nbPlayers(),
               gameMaster,
               system,
@@ -56,11 +57,12 @@ public class CreateGameService implements CreateGameUseCase {
     } else {
       entity =
           Game.createPublic(
-              gameDto.name(), gameDto.description(), gameDto.nbPlayers(), gameMaster, system);
-    }
-
-    if (gameDto.sessions() != null) {
-      gameDto.sessions().forEach(dto -> entity.addSession(sessionMapper.toEntity(dto)));
+              gameDto.name(),
+              gameDto.description(),
+              gameDto.minPlayers(),
+              gameDto.nbPlayers(),
+              gameMaster,
+              system);
     }
 
     Game savedGame = gameRepository.save(entity);
