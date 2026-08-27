@@ -87,4 +87,13 @@ public class User implements UserDetails {
   public boolean isEnabled() {
     return true;
   }
+
+  public static User register(String email, String encodedPassword) {
+    return User.builder()
+        .fullName("user")
+        .email(email)
+        .password(encodedPassword)
+        .roles(new HashSet<>(Set.of(PlatformRole.USER)))
+        .build();
+  }
 }

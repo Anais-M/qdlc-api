@@ -1,8 +1,10 @@
 package com.qdlc.api.tabletop.presentation;
 
 import com.qdlc.api.shared.security.AuthUtils;
+import com.qdlc.api.tabletop.application.dto.BookSessionDto;
 import com.qdlc.api.tabletop.application.dto.SessionDto;
 import com.qdlc.api.tabletop.application.dto.SessionResponseDto;
+import com.qdlc.api.tabletop.application.port.in.BookSessionUseCase;
 import com.qdlc.api.tabletop.application.port.in.CreateSessionUseCase;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -19,6 +21,8 @@ public class SessionController {
 
   private final CreateSessionUseCase createSession;
 
+  private final BookSessionUseCase bookSession;
+
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public SessionResponseDto createSession(
@@ -27,5 +31,18 @@ public class SessionController {
     log.info(
         "POST /api/games/{gameId}/sessions called with {} by user {}", gameId, currentUser.getId());
     return createSession.createSession(sessionDto, gameId, currentUser);
+  }
+
+  @PostMapping("/booking")
+  @ResponseStatus(HttpStatus.CREATED)
+  public SessionResponseDto bookSession(
+      final @PathVariable Long gameId, final @RequestBody @Valid BookSessionDto dto) {
+    var currentUser = authUtils.getCurrentUser();
+    log.info(
+        "POST /api/games/{}/sessions/booking called with {} by user {}",
+        gameId,
+        dto,
+        currentUser.getId());
+    return bookSession.book(dto, gameId, currentUser);
   }
 }

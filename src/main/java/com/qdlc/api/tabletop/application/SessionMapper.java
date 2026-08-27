@@ -12,6 +12,9 @@ public interface SessionMapper {
 
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "game", ignore = true)
+  @Mapping(target = "slot", ignore = true)
+  @Mapping(target = "sessionDate", ignore = true)
+  @Mapping(target = "status", ignore = true)
   @Mapping(target = "createdAt", ignore = true)
   @Mapping(target = "updatedAt", ignore = true)
   Session toEntity(SessionDto dto);

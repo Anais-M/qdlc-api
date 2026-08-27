@@ -1,0 +1,7 @@
+package com.qdlc.api.tabletop.application.port.in;
+
+import com.qdlc.api.identity.domain.User;
+
+public interface RejectSessionUseCase {
+  void reject(Long sessionId, User admin);
+}
