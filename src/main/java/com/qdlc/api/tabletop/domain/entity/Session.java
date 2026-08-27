@@ -80,12 +80,4 @@ public class Session {
     session.status = SessionStatus.PENDING;
     return session;
   }
-
-  /** Validates a pending booked session (orga admin action). */
-  public void validate() {
-    if (status != SessionStatus.PENDING) {
-      throw new InvalidSessionException("Seule une session en attente peut être validée");
-    }
-    status = SessionStatus.CONFIRMED;
-  }
 }
