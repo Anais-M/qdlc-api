@@ -100,4 +100,11 @@ public class Session {
         .status(SessionStatus.CONFIRMED)
         .build();
   }
+
+  public void ensureCanRegister(long approvedPlayers) {
+    if (sessionStartAt.isBefore(LocalDateTime.now())) {
+      throw new InvalidSessionException("Les inscriptions sont closes : la session est passée");
+    }
+    game.ensureCanRegister(approvedPlayers);
+  }
 }

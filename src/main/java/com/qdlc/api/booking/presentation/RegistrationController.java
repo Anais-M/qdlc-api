@@ -1,7 +1,7 @@
 package com.qdlc.api.booking.presentation;
 
-import com.qdlc.api.booking.application.port.in.RegisterToGameUseCase;
-import com.qdlc.api.booking.application.port.in.UnregisterFromGameUseCase;
+import com.qdlc.api.booking.application.port.in.RegisterToSessionUseCase;
+import com.qdlc.api.booking.application.port.in.UnregisterFromSessionUseCase;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.shared.security.CurrentUser;
 import lombok.AllArgsConstructor;
@@ -14,29 +14,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** REST controller for player registrations to a game. */
+/** REST controller for player registrations to a session. */
 @Slf4j
 @AllArgsConstructor
 @RestController
-@RequestMapping("/games/{gameId}/registrations")
+@RequestMapping("/sessions/{sessionId}/registrations")
 public class RegistrationController {
 
-  private final RegisterToGameUseCase registerToGame;
-  private final UnregisterFromGameUseCase unregisterFromGame;
+  private final RegisterToSessionUseCase registerToSession;
+  private final UnregisterFromSessionUseCase unregisterFromSession;
 
-  /** Registers the current user to a game. */
+  /** Registers the current user to a session. */
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public void register(@CurrentUser User currentUser, final @PathVariable Long gameId) {
-    log.info("POST /api/games/{}/registrations by user {}", gameId, currentUser.getId());
-    registerToGame.register(currentUser, gameId);
+  public void register(@CurrentUser User currentUser, final @PathVariable Long sessionId) {
+    log.info("POST /api/sessions/{}/registrations by user {}", sessionId, currentUser.getId());
+    registerToSession.register(currentUser, sessionId);
   }
 
-  /** Cancels the current user's own registration to a game. */
+  /** Cancels the current user's own registration to a session. */
   @DeleteMapping
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void unregister(@CurrentUser User currentUser, final @PathVariable Long gameId) {
-    log.info("DELETE /api/games/{}/registrations by user {}", gameId, currentUser.getId());
-    unregisterFromGame.unregister(currentUser, gameId);
+  public void unregister(@CurrentUser User currentUser, final @PathVariable Long sessionId) {
+    log.info("DELETE /api/sessions/{}/registrations by user {}", sessionId, currentUser.getId());
+    unregisterFromSession.unregister(currentUser, sessionId);
   }
 }
