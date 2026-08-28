@@ -11,8 +11,9 @@ import com.qdlc.api.tabletop.application.port.in.ListGamesQuery;
 import com.qdlc.api.tabletop.application.port.in.UpdateGameUseCase;
 import com.qdlc.api.tabletop.domain.GameRepository;
 import com.qdlc.api.tabletop.domain.GameStatus;
+import com.qdlc.api.tabletop.domain.SessionRepository;
+import com.qdlc.api.tabletop.domain.SessionStatus;
 import com.qdlc.api.tabletop.domain.entity.Game;
-import com.qdlc.api.tabletop.domain.entity.Session;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class GameService
     implements ListGamesQuery, GetGameQuery, UpdateGameUseCase, DeleteGameUseCase {
   private final GameRepository gameRepository;
+  private final SessionRepository sessionRepository;
   private final GameMapper gameMapper;
   private final GamePolicy gamePolicy;
 
@@ -78,7 +80,8 @@ public class GameService
       throw new AccessDeniedException("Pas autorisé à supprimer cette partie");
     }
 
-    boolean hasConfirmedSession = game.getSessions().stream().anyMatch(Session::isConfirmed);
+    boolean hasConfirmedSession =
+        sessionRepository.existsByGameAndStatus(game, SessionStatus.CONFIRMED);
     if (hasConfirmedSession) {
       game.cancel();
     } else {

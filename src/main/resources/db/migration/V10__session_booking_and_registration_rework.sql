@@ -1,4 +1,4 @@
--- Association assets: bookable game tables and their weekly slots
+-- Organization assets: bookable game tables and their weekly slots
 CREATE TABLE game_table
 (
     id              BIGINT AUTO_INCREMENT NOT NULL,

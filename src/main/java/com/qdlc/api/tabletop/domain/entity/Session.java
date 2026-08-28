@@ -84,7 +84,8 @@ public class Session {
   }
 
   /** Creates a public session confirmed by default. */
-  public static Session createOpenSession(Game game, LocalDateTime sessionStartAt, String location) {
+  public static Session createOpenSession(
+      Game game, LocalDateTime sessionStartAt, String location) {
     if (game.getOrganization() != null) {
       throw new InvalidSessionException(
           "Une partie rattachée à une association doit réserver un créneau");

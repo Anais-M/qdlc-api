@@ -42,26 +42,23 @@ class CreateGameServiceTest {
 
   @Test
   void createPublicGame_savesGameWithoutOrganizationAndReturnsDto() {
-    // Given : une partie SANS organisation (organizationId = null)
+    // Given
     var request = new CreateGameRequestDto("Curse of Strahd", 42L, "Gothic horror", 3, 5, null);
     var gameMaster = User.builder().id(7).build();
     var expectedDto = GameResponseDto.builder().id(100L).name("Curse of Strahd").build();
 
     when(gameSystemRepository.getByIdOrThrow(42L)).thenReturn(mock(GameSystem.class));
-    // save() renvoie l'entité qu'on lui passe (comportement d'un vrai repo)
     when(gameRepository.save(any(Game.class))).thenAnswer(invocation -> invocation.getArgument(0));
     when(gameMapper.toDto(any(Game.class))).thenReturn(expectedDto);
 
     // When
     GameResponseDto result = createGameService.createGame(request, gameMaster);
 
-    // Then : le DTO mappé est renvoyé
+    // Then
     assertThat(result).isEqualTo(expectedDto);
 
-    // Une partie publique ne consulte JAMAIS les droits d'organisation
     verifyNoInteractions(organizationAccess, organizationLookup);
 
-    // On capture le Game réellement persisté pour vérifier ce qui a été construit
     ArgumentCaptor<Game> savedGame = ArgumentCaptor.forClass(Game.class);
     verify(gameRepository).save(savedGame.capture());
     assertThat(savedGame.getValue().getName()).isEqualTo("Curse of Strahd");
@@ -71,26 +68,24 @@ class CreateGameServiceTest {
 
   @Test
   void createGameForOrganization_whenUserIsNotAllowed_throwsAndSavesNothing() {
-    // Given : une partie POUR une organisation (organizationId = 9), mais l'utilisateur n'a pas le
-    // droit
+    // Given
     var request = new CreateGameRequestDto("Club night", 42L, null, 2, 4, 9L);
     var gameMaster = User.builder().id(7).build();
 
     when(gameSystemRepository.getByIdOrThrow(42L)).thenReturn(mock(GameSystem.class));
     when(organizationAccess.canCreateGameFor(7, 9L)).thenReturn(false);
 
-    // When / Then : le garde d'autorisation coupe court
+    // When / Then
     assertThatThrownBy(() -> createGameService.createGame(request, gameMaster))
         .isInstanceOf(AccessDeniedException.class);
 
-    // On ne va pas plus loin : ni lecture de l'organisation, ni persistance
     verifyNoInteractions(organizationLookup);
     verify(gameRepository, never()).save(any());
   }
 
   @Test
   void createGameForOrganization_whenUserIsAllowed_savesGameLinkedToOrganization() {
-    // Given : partie pour l'organisation 9, utilisateur autorisé
+    // Given
     var request = new CreateGameRequestDto("Club campaign", 42L, null, 2, 6, 9L);
     var gameMaster = User.builder().id(7).build();
     var organization = mock(Organization.class);
@@ -105,7 +100,7 @@ class CreateGameServiceTest {
     // When
     GameResponseDto result = createGameService.createGame(request, gameMaster);
 
-    // Then : la partie persistée est bien liée à l'organisation renvoyée par le port
+    // Then
     assertThat(result).isEqualTo(expectedDto);
     ArgumentCaptor<Game> savedGame = ArgumentCaptor.forClass(Game.class);
     verify(gameRepository).save(savedGame.capture());

@@ -8,13 +8,15 @@ public final class RecursiveComparisonHelper {
   }
 
   /**
-   * Ignores {@code id} plus the system fields: the request carries {@code gameSystemId} (a Long)
-   * while the response carries {@code gameSystem} (an object), so neither can take part in a
-   * field-by-field comparison of the shared fields.
+   * Ignores {@code id} and every field where the request and response shapes diverge, so only the
+   * shared fields ({@code name}, {@code description}, {@code nbPlayers}) take part in the
+   * comparison: the request carries {@code gameSystemId} / {@code minPlayers} / {@code
+   * organizationId} while the response carries {@code gameSystem} / {@code sessions}.
    */
   public static RecursiveComparisonConfiguration withoutIdAndGameSystem() {
     return RecursiveComparisonConfiguration.builder()
-        .withIgnoredFields("id", "gameSystemId", "gameSystem")
+        .withIgnoredFields(
+            "id", "gameSystemId", "gameSystem", "sessions", "minPlayers", "organizationId")
         .build();
   }
 }

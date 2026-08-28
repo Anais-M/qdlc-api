@@ -1,4 +1,4 @@
-package com.qdlc.api.shared.config;
+package com.qdlc.api.bootstrap;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.identity.domain.UserRepository;

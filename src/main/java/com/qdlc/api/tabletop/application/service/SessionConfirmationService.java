@@ -42,7 +42,7 @@ public class SessionConfirmationService {
     sessionRepository.saveAll(competitors);
     log.info(
         "Cancelled {} competing proposal(s) on slot {} at {}",
-            competitors.size(),
+        competitors.size(),
         confirmed.getSlot().getId(),
         confirmed.getSessionDate());
   }

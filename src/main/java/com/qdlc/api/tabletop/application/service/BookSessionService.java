@@ -12,7 +12,6 @@ import com.qdlc.api.tabletop.domain.GameRepository;
 import com.qdlc.api.tabletop.domain.SessionRepository;
 import com.qdlc.api.tabletop.domain.entity.Game;
 import com.qdlc.api.tabletop.domain.entity.Session;
-import com.qdlc.api.tabletop.domain.exception.SlotUnavailableException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
@@ -40,9 +39,6 @@ public class BookSessionService implements BookSessionUseCase {
     }
 
     Slot slot = slotLookup.getById(dto.slotId());
-    if (sessionRepository.existsBySlotAndSessionDate(slot, dto.date())) {
-      throw new SlotUnavailableException(dto.slotId(), dto.date());
-    }
 
     Session session = Session.book(game, slot, dto.date());
     Session saved = sessionRepository.save(session);
