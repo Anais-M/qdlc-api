@@ -1,93 +1,140 @@
-# api
+# QDLC API
 
+API de réservation de parties de jeu de rôle sur table (« Que Des Lancers Critiques »).
 
+## Architecture
 
-## Getting started
+Le projet suit une **architecture hexagonale** (ports & adapters) "light" :
+La logique métier est isolée de l'implémentation technique avec simplifications adaptées à la taille du projet.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Organisation
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Le code est découpé par **contexte métier** (`tabletop`, `booking`, `organisation`,
+`notification`, `identity`). Chaque contexte a les mêmes couches :
 
-## Add your files
+- `domain` : les entités et les règles métier, sans dépendance au web ;
+- `application` : les cas d'usage ;
+- `infrastructure` : les adapters techniques (accès base, autres contextes) ;
+- `presentation` : les controllers REST.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+La règle : les dépendances pointent toujours **vers l'intérieur**. Un controller dépend
+d'un cas d'usage (une interface), jamais d'une classe de service concrète.
 
+Dans `application`, les interfaces d'entrée et de sortie sont séparées :
+
+- `port/in` — les cas d'usage exposés (ce qu'on peut demander à l'appli) ;
+- `port/out` — ce dont l'appli a besoin de l'extérieur ;
+- `service` — l'implémentation des cas d'usage.
+
+### Cas d'usage : `UseCase` et `Query`
+
+Chaque action est une petite interface dédiée, en distinguant les deux natures :
+
+- `...UseCase` pour les **écritures** (`CreateGameUseCase`, `DeleteGameUseCase`…) ;
+- `...Query` pour les **lectures** (`GetGameQuery`, `ListGamesQuery`), en
+  `@Transactional(readOnly = true)`.
+
+Un controller n'injecte que les cas d'usage dont il se sert.
+
+### Ports sortants
+
+Ce dont un contexte a besoin de l'extérieur passe par une interface `...Port`
+(`OrganizationLookupPort`, `GameLookupPort`), implémentée par un adapter dans
+`infrastructure`. Exception assumée : les repositories gardent le nom `...Repository`
+(Spring Data), parce que c'est déjà un nom de port clair.
+
+### Un service par agrégat, sauf exception
+
+Plutôt qu'une classe par cas d'usage (vite verbeux sur du CRUD), le projet garde **un service
+cohésif par agrégat** : `GameService` fait list / get / update / delete. Un cas d'usage est
+extrait dans sa propre classe seulement quand il a une vraie complexité et des dépendances
+différentes, par exemple `CreateGameService` (association, sessions…). Le découpage se fait sur
+la cohésion, pas sur le nombre de méthodes.
+
+### Raccourcis assumés
+
+Comme c'est un **monolithe modulaire** et pas un système en microservices, certaines choses
+sont volontairement simplifiées :
+
+- **DTO partagés** entre le web et les cas d'usage tant que leur forme est identique
+  (pas d'objets `Command` dupliqués) ;
+- **entités JPA = entités du domaine** (pas de couche de mapping séparée) ;
+- **références directes entre contextes** : une `Registration` pointe l'entité `Game`,
+  un `Game` pointe l'`Organization`. Le couplage reste acceptable à cette échelle.
+
+### Temps réel (notifications)
+
+Les notifications sont déclenchées par des **événements applicatifs** émis une fois la
+transaction committée (`@TransactionalEventListener(AFTER_COMMIT)`), puis poussées au
+client en **SSE** (Server-Sent Events). La notification est d'abord persistée, puis
+envoyée seulement après le commit réel : on ne notifie jamais quelque chose qui n'aurait
+pas été sauvegardé.
+
+## Prérequis
+
+- Java 21
+- Docker (pour les tests d'intégration via Testcontainers)
+
+## Build & tests
+
+```bash
+./mvnw verify
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/autour-de-la-table/api.git
-git branch -M main
-git push -uf origin main
+
+Lance la compilation, la vérification de format (Spotless), Checkstyle (google_checks),
+les tests E2E (Testcontainers + REST-assured) et le rapport de couverture JaCoCo.
+
+> Les tests démarrent un conteneur MySQL via Testcontainers : Docker doit tourner.
+
+## Formatage du code (Spotless)
+
+Le format suit le style **google-java-format**. Il est vérifié pendant `./mvnw verify` :
+un fichier mal formaté fait **échouer le build**.
+
+```bash
+./mvnw spotless:apply     # reformate tous les fichiers (à lancer avant de commit)
+./mvnw spotless:check     # vérifie sans modifier (ce que fait la CI)
 ```
 
-## Integrate with your tools
+## Migrations de base de données (Flyway)
 
-* [Set up project integrations](https://gitlab.com/autour-de-la-table/api/-/settings/integrations)
+Le schéma est géré par **Flyway** ; Hibernate est en `ddl-auto: validate` (vérifie seulement que le schéma correspond aux entités).
 
-## Collaborate with your team
+- Les migrations vivent dans `src/main/resources/db/migration`.
+- Nommage : `V<n>__description.sql` (ex. `V2__replace_game_deleted_with_status.sql`).
+  Les versions doivent se suivre et **une migration déjà appliquée ne se modifie pas** :
+  pour changer le schéma, on ajoute une **nouvelle** migration `V<n+1>`.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Flyway applique automatiquement les migrations en attente **au démarrage de
+l'application** :
 
-## Test and Deploy
+```bash
+./mvnw spring-boot:run
+```
 
-Use the built-in continuous integration in GitLab.
+> Les tests (Testcontainers) rejouent toutes les migrations sur une base neuve à chaque
+> exécution : un `./mvnw verify` vert garantit que les migrations sont cohérentes.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Lancer en local
 
-***
+L'application a besoin d'une base MySQL.
 
-# Editing this README
+```bash
+docker compose up -d        # démarre MySQL (qdlc_database) sur localhost:3306
+./mvnw spring-boot:run
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Les endpoints sont préfixés par `/api` (ex. `POST /api/auth/signup`, `GET /api/games`).
+Documentation OpenAPI sur `/swagger-ui.html` une fois l'application démarrée.
 
-## Suggestions for a good README
+### Données de démo (profil `dev`)
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Le profil `dev` active un seeder (`DevDataSeeder`) qui insère au démarrage un
+utilisateur MJ (`gm@dev.local`) et 30 parties de démonstration (ne fait rien si des parties existent
+déjà) et ne s'active **jamais** en test/CI/prod.
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Pour reset : `docker compose down -v && docker compose up -d`.

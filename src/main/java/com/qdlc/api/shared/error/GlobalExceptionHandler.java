@@ -1,0 +1,81 @@
+package com.qdlc.api.shared.error;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+/**
+ * Maps domain exceptions to RFC 9457 {@link ProblemDetail} responses. The base class already covers
+ * the standard MVC errors (malformed body, type mismatch, wrong method...). Unexpected errors
+ * return a safe 500.
+ */
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+  /** Single handler for all domain exceptions: each one carries the status it maps to. */
+  @ExceptionHandler(ApiException.class)
+  public ProblemDetail handleApi(ApiException ex) {
+    log.warn("{}: {}", ex.getClass().getSimpleName(), ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
+  }
+
+  @ExceptionHandler(BadCredentialsException.class)
+  public ProblemDetail handleBadCredentials(BadCredentialsException ex) {
+    log.warn("Authentication failed: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(
+        HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect");
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+    log.warn("Access denied: {}", ex.getMessage());
+    return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+  }
+
+  /** Overrides the base handler to expose field-level validation errors. */
+  @Override
+  protected ResponseEntity<Object> handleMethodArgumentNotValid(
+      MethodArgumentNotValidException ex,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    List<Map<String, String>> errors = new ArrayList<>();
+    ex.getBindingResult()
+        .getFieldErrors()
+        .forEach(
+            fe ->
+                errors.add(
+                    Map.of(
+                        "field",
+                        fe.getField(),
+                        "message",
+                        fe.getDefaultMessage() == null ? "invalid" : fe.getDefaultMessage())));
+    log.warn("Validation failed: {}", errors);
+    ProblemDetail pd =
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST, "Un ou plusieurs champs sont invalides");
+    pd.setProperty("errors", errors);
+    return ResponseEntity.badRequest().body(pd);
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ProblemDetail handleUnexpected(Exception ex) {
+    log.error("Unhandled exception", ex);
+    return ProblemDetail.forStatusAndDetail(
+        HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne est survenue");
+  }
+}
