@@ -54,6 +54,10 @@ public class Session {
 
   @UpdateTimestamp private LocalDateTime updatedAt;
 
+  public boolean isConfirmed() {
+    return status == SessionStatus.CONFIRMED;
+  }
+
   /** Books a session on an association game by reserving a slot occurrence at the given date. */
   public static Session book(Game game, Slot slot, LocalDate date) {
     if (game.getOrganization() == null) {
@@ -106,5 +110,16 @@ public class Session {
       throw new InvalidSessionException("Les inscriptions sont closes : la session est passée");
     }
     game.ensureCanRegister(approvedPlayers);
+  }
+
+  public void confirm() {
+    if (status != SessionStatus.PROPOSED) {
+      throw new InvalidSessionException("Seule une séance proposée peut être confirmée");
+    }
+    status = SessionStatus.CONFIRMED;
+  }
+
+  public void cancel() {
+    status = SessionStatus.CANCELLED;
   }
 }

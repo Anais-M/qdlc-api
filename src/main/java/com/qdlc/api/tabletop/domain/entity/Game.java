@@ -1,6 +1,5 @@
 package com.qdlc.api.tabletop.domain.entity;
 
-import com.qdlc.api.booking.domain.Registration;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.tabletop.domain.GameStatus;
@@ -49,9 +48,6 @@ public class Game {
   @ManyToOne
   @JoinColumn(nullable = false)
   private User gameMaster;
-
-  @OneToMany(mappedBy = "game")
-  private List<Registration> registrations = new ArrayList<>();
 
   @Enumerated(EnumType.STRING)
   @Builder.Default
@@ -115,8 +111,8 @@ public class Game {
     ensureValidPlayerBounds();
   }
 
-  public boolean hasPlayers() {
-    return !registrations.isEmpty();
+  public boolean hasConfirmedSession() {
+    return sessions.stream().anyMatch(Session::isConfirmed);
   }
 
   /** Returns true when the given user is this game's game master. */

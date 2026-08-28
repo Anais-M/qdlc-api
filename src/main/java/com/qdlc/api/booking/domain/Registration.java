@@ -1,6 +1,7 @@
 package com.qdlc.api.booking.domain;
 
 import com.qdlc.api.booking.application.exception.AlreadyActiveRegistrationException;
+import com.qdlc.api.booking.application.exception.InvalidRegistrationStatusException;
 import com.qdlc.api.booking.domain.enums.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.tabletop.domain.entity.Session;
@@ -53,7 +54,7 @@ public class Registration {
   }
 
   public boolean isActive() {
-    return status == RegistrationStatus.PENDING || status == RegistrationStatus.APPROVED;
+    return status.isActive();
   }
 
   public void reopen() {
@@ -61,5 +62,19 @@ public class Registration {
       throw new AlreadyActiveRegistrationException(session.getId(), player.getId());
     }
     this.status = RegistrationStatus.PENDING;
+  }
+
+  public void approve() {
+    if (status != RegistrationStatus.PENDING) {
+      throw new InvalidRegistrationStatusException(id, status);
+    }
+    status = RegistrationStatus.APPROVED;
+  }
+
+  public void reject() {
+    if (status != RegistrationStatus.PENDING) {
+      throw new InvalidRegistrationStatusException(id, status);
+    }
+    status = RegistrationStatus.REJECTED;
   }
 }

@@ -73,7 +73,7 @@ public class GameService
     if (!gamePolicy.canModerate(currentUser, game)) {
       throw new AccessDeniedException("Pas autorisé à supprimer cette partie");
     }
-    if (game.hasPlayers()) {
+    if (game.hasConfirmedSession()) {
       game.cancel();
     } else {
       gameRepository.delete(game);

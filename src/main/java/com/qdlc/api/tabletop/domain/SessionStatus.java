@@ -10,4 +10,6 @@ public enum SessionStatus {
   PROPOSED,
   /** Validated once minPlayers reached, or a free-location session confirmed by default. */
   CONFIRMED,
+  /** Cancelled — e.g. a losing proposal once another session confirmed the same slot. */
+  CANCELLED,
 }
