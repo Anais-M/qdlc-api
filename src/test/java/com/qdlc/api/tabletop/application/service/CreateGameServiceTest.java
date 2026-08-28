@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.organisation.domain.Organization;
 import com.qdlc.api.tabletop.application.GameMapper;
-import com.qdlc.api.tabletop.application.SessionMapper;
 import com.qdlc.api.tabletop.application.dto.CreateGameRequestDto;
 import com.qdlc.api.tabletop.application.dto.GameResponseDto;
 import com.qdlc.api.tabletop.application.port.out.OrganizationAccessPort;
@@ -35,7 +34,6 @@ class CreateGameServiceTest {
   @Mock private GameRepository gameRepository;
   @Mock private GameSystemRepository gameSystemRepository;
   @Mock private GameMapper gameMapper;
-  @Mock private SessionMapper sessionMapper;
   @Mock private OrganizationAccessPort organizationAccess;
   @Mock private OrganizationLookupPort organizationLookup;
 
@@ -45,7 +43,7 @@ class CreateGameServiceTest {
   @Test
   void createPublicGame_savesGameWithoutOrganizationAndReturnsDto() {
     // Given : une partie SANS organisation (organizationId = null)
-    var request = new CreateGameRequestDto("Curse of Strahd", 42L, "Gothic horror", 5, null, null);
+    var request = new CreateGameRequestDto("Curse of Strahd", 42L, "Gothic horror", 3, 5, null);
     var gameMaster = User.builder().id(7).build();
     var expectedDto = GameResponseDto.builder().id(100L).name("Curse of Strahd").build();
 
@@ -75,7 +73,7 @@ class CreateGameServiceTest {
   void createGameForOrganization_whenUserIsNotAllowed_throwsAndSavesNothing() {
     // Given : une partie POUR une organisation (organizationId = 9), mais l'utilisateur n'a pas le
     // droit
-    var request = new CreateGameRequestDto("Club night", 42L, null, 4, 9L, null);
+    var request = new CreateGameRequestDto("Club night", 42L, null, 2, 4, 9L);
     var gameMaster = User.builder().id(7).build();
 
     when(gameSystemRepository.getByIdOrThrow(42L)).thenReturn(mock(GameSystem.class));
@@ -93,14 +91,14 @@ class CreateGameServiceTest {
   @Test
   void createGameForOrganization_whenUserIsAllowed_savesGameLinkedToOrganization() {
     // Given : partie pour l'organisation 9, utilisateur autorisé
-    var request = new CreateGameRequestDto("Club campaign", 42L, null, 6, 9L, null);
+    var request = new CreateGameRequestDto("Club campaign", 42L, null, 2, 6, 9L);
     var gameMaster = User.builder().id(7).build();
     var organization = mock(Organization.class);
     var expectedDto = GameResponseDto.builder().id(200L).name("Club campaign").build();
 
     when(gameSystemRepository.getByIdOrThrow(42L)).thenReturn(mock(GameSystem.class));
     when(organizationAccess.canCreateGameFor(7, 9L)).thenReturn(true);
-    when(organizationLookup.getById(9L)).thenReturn(organization);
+    when(organizationLookup.getByIdOrThrow(9L)).thenReturn(organization);
     when(gameRepository.save(any(Game.class))).thenAnswer(invocation -> invocation.getArgument(0));
     when(gameMapper.toDto(any(Game.class))).thenReturn(expectedDto);
 
