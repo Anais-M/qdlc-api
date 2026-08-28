@@ -18,11 +18,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(
-    uniqueConstraints =
-        @UniqueConstraint(
-            name = "uq_session_slot_date",
-            columnNames = {"slot_id", "session_date"}))
 public class Session {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -94,6 +89,7 @@ public class Session {
       throw new InvalidSessionException(
           "Une partie rattachée à une association doit réserver un créneau");
     }
+
     if (sessionStartAt.isBefore(LocalDateTime.now())) {
       throw new InvalidSessionException("La session doit être planifiée dans le futur");
     }

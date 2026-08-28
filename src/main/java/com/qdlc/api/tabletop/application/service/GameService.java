@@ -12,6 +12,7 @@ import com.qdlc.api.tabletop.application.port.in.UpdateGameUseCase;
 import com.qdlc.api.tabletop.domain.GameRepository;
 import com.qdlc.api.tabletop.domain.GameStatus;
 import com.qdlc.api.tabletop.domain.entity.Game;
+import com.qdlc.api.tabletop.domain.entity.Session;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -77,10 +78,12 @@ public class GameService
       throw new AccessDeniedException("Pas autorisé à supprimer cette partie");
     }
 
-    if (game.hasConfirmedSession()) {
+    boolean hasConfirmedSession = game.getSessions().stream().anyMatch(Session::isConfirmed);
+    if (hasConfirmedSession) {
       game.cancel();
     } else {
       gameRepository.delete(game);
     }
+    // TODO: send notification
   }
 }
