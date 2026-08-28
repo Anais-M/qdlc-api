@@ -34,15 +34,15 @@ public class SessionConfirmationService {
   /** Once a booked session confirms and takes the slot, competing proposals are canceled. */
   private void cancelCompetingProposals(Session confirmed) {
     if (confirmed.getSlot() == null) return;
-    List<Session> losers =
+    List<Session> competitors =
         sessionRepository.findBySlotAndSessionDateAndStatus(
             confirmed.getSlot(), confirmed.getSessionDate(), SessionStatus.PROPOSED);
-    if (losers.isEmpty()) return;
-    losers.forEach(Session::cancel);
-    sessionRepository.saveAll(losers);
+    if (competitors.isEmpty()) return;
+    competitors.forEach(Session::cancel);
+    sessionRepository.saveAll(competitors);
     log.info(
         "Cancelled {} competing proposal(s) on slot {} at {}",
-        losers.size(),
+            competitors.size(),
         confirmed.getSlot().getId(),
         confirmed.getSessionDate());
   }

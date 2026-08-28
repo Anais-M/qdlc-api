@@ -53,9 +53,11 @@ public class GameService
   @Transactional
   public GameResponseDto updateGame(Long id, UpdateGameRequestDto updateGameDto, User currentUser) {
     Game gameEntity = gameRepository.getByIdOrThrow(id);
+
     if (!gamePolicy.canEdit(currentUser, gameEntity)) {
       throw new AccessDeniedException("You are not allowed to modify this game");
     }
+
     gameEntity.update(
         updateGameDto.name(),
         updateGameDto.description(),
@@ -70,9 +72,11 @@ public class GameService
   @Transactional
   public void deleteGame(Long id, User currentUser) {
     Game game = gameRepository.getByIdOrThrow(id);
+
     if (!gamePolicy.canModerate(currentUser, game)) {
       throw new AccessDeniedException("Pas autorisé à supprimer cette partie");
     }
+
     if (game.hasConfirmedSession()) {
       game.cancel();
     } else {

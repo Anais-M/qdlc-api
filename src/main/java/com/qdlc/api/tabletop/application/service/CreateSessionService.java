@@ -39,7 +39,7 @@ public class CreateSessionService implements CreateSessionUseCase {
       throw new AccessDeniedException("Vous ne pouvez pas modifier cette partie");
     }
 
-    Session session = Session.createFree(game, sessionDto.sessionStartAt(), sessionDto.location());
+    Session session = Session.createOpenSession(game, sessionDto.sessionStartAt(), sessionDto.location());
     Session saved = sessionRepository.save(session);
 
     log.info("Session {} created on game {}", saved.getId(), gameId);

@@ -1,6 +1,7 @@
 package com.qdlc.api.tabletop.presentation;
 
-import com.qdlc.api.shared.security.AuthUtils;
+import com.qdlc.api.identity.domain.User;
+import com.qdlc.api.shared.security.CurrentUser;
 import com.qdlc.api.tabletop.application.dto.BookSessionDto;
 import com.qdlc.api.tabletop.application.dto.SessionDto;
 import com.qdlc.api.tabletop.application.dto.SessionResponseDto;
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/games/{gameId}/sessions")
 public class SessionController {
-  private final AuthUtils authUtils;
 
   private final CreateSessionUseCase createSession;
 
@@ -26,8 +26,9 @@ public class SessionController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public SessionResponseDto createSession(
-      final @PathVariable Long gameId, final @RequestBody @Valid SessionDto sessionDto) {
-    var currentUser = authUtils.getCurrentUser();
+      @CurrentUser User currentUser,
+      final @PathVariable Long gameId,
+      final @RequestBody @Valid SessionDto sessionDto) {
     log.info(
         "POST /api/games/{gameId}/sessions called with {} by user {}", gameId, currentUser.getId());
     return createSession.createSession(sessionDto, gameId, currentUser);
@@ -36,8 +37,9 @@ public class SessionController {
   @PostMapping("/booking")
   @ResponseStatus(HttpStatus.CREATED)
   public SessionResponseDto bookSession(
-      final @PathVariable Long gameId, final @RequestBody @Valid BookSessionDto dto) {
-    var currentUser = authUtils.getCurrentUser();
+      @CurrentUser User currentUser,
+      final @PathVariable Long gameId,
+      final @RequestBody @Valid BookSessionDto dto) {
     log.info(
         "POST /api/games/{}/sessions/booking called with {} by user {}",
         gameId,

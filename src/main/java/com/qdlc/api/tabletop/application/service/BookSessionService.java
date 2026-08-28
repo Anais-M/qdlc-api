@@ -19,7 +19,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Books an association session by reserving a game-table slot at a given date */
 @Slf4j
 @AllArgsConstructor
 @Service
