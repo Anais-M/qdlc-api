@@ -4,10 +4,14 @@ import static org.springframework.data.domain.Sort.Direction.DESC;
 
 import com.qdlc.api.identity.domain.User;
 import com.qdlc.api.shared.security.CurrentUser;
-import com.qdlc.api.tabletop.application.GameService;
 import com.qdlc.api.tabletop.application.dto.CreateGameRequestDto;
 import com.qdlc.api.tabletop.application.dto.GameResponseDto;
 import com.qdlc.api.tabletop.application.dto.UpdateGameRequestDto;
+import com.qdlc.api.tabletop.application.port.in.CreateGameUseCase;
+import com.qdlc.api.tabletop.application.port.in.DeleteGameUseCase;
+import com.qdlc.api.tabletop.application.port.in.GetGameQuery;
+import com.qdlc.api.tabletop.application.port.in.ListGamesQuery;
+import com.qdlc.api.tabletop.application.port.in.UpdateGameUseCase;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,8 +32,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * REST controller for managing games in the TTRPG Booking App.
  *
- * <p>This controller exposes endpoints to create, read, update, and delete games. It uses {@link
- * GameService} for business logic, and injects the current user via {@code @CurrentUser}.
+ * <p>This controller exposes endpoints to create, read, update, and delete games. It depends on the
+ * fine-grained inbound use-case ports rather than a concrete service, and injects the current user
+ * via {@code @CurrentUser}.
  *
  * <p>All endpoints are mapped under "/games". Logging is performed using Lombok's {@link
  * lombok.extern.slf4j.Slf4j}.
@@ -40,8 +45,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/games")
 public class GameController {
 
-  /** Service handling game-related business logic. */
-  private final GameService gameService;
+  private final ListGamesQuery listGames;
+  private final GetGameQuery getGame;
+  private final CreateGameUseCase createGame;
+  private final UpdateGameUseCase updateGame;
+  private final DeleteGameUseCase deleteGame;
 
   /**
    * Retrieves a list of all games.
@@ -52,7 +60,7 @@ public class GameController {
   public PagedModel<GameResponseDto> getGames(
       @PageableDefault(size = 20, sort = "createdAt", direction = DESC) Pageable pageable) {
     log.info("GET /api/games called");
-    return gameService.getGames(pageable);
+    return listGames.getGames(pageable);
   }
 
   /**
@@ -64,7 +72,7 @@ public class GameController {
   @GetMapping("/{gameId}")
   public GameResponseDto getGame(final @PathVariable Long gameId) {
     log.info("GET /api/games/{} called", gameId);
-    return gameService.getGame(gameId);
+    return getGame.getGame(gameId);
   }
 
   /**
@@ -78,7 +86,7 @@ public class GameController {
   public GameResponseDto createGame(
       @CurrentUser User currentUser, final @RequestBody @Valid CreateGameRequestDto gameDto) {
     log.info("POST /api/games called with {} by user {}", gameDto, currentUser.getId());
-    return gameService.createGame(gameDto, currentUser);
+    return createGame.createGame(gameDto, currentUser);
   }
 
   /**
@@ -95,7 +103,7 @@ public class GameController {
       final @RequestBody @Valid UpdateGameRequestDto updateGameDto) {
     log.info(
         "PUT /api/games/{} called with {} by user {}", gameId, updateGameDto, currentUser.getId());
-    return gameService.updateGame(gameId, updateGameDto, currentUser);
+    return updateGame.updateGame(gameId, updateGameDto, currentUser);
   }
 
   /**
@@ -106,6 +114,6 @@ public class GameController {
   @DeleteMapping("/{gameId}")
   public void deleteGame(@CurrentUser User currentUser, final @PathVariable Long gameId) {
     log.info("DELETE /api/games/{} called by user {}", gameId, currentUser.getId());
-    gameService.deleteGame(gameId, currentUser);
+    deleteGame.deleteGame(gameId, currentUser);
   }
 }

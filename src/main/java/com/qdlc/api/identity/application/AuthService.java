@@ -24,12 +24,7 @@ public class AuthService {
       throw new UserAlreadyExistsException("Email already used");
     }
 
-    User user =
-        User.builder()
-            .fullName("test") // anais@TODO: replace this
-            .email(dto.email())
-            .password(passwordEncoder.encode(dto.password()))
-            .build();
+    User user = User.register(dto.email(), passwordEncoder.encode(dto.password()));
     return userRepository.save(user);
   }
 

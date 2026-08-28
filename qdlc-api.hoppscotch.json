@@ -1,0 +1,432 @@
+{
+  "v": 6,
+  "name": "QDLC API",
+  "auth": {
+    "authType": "bearer",
+    "authActive": true,
+    "token": "<<token>>"
+  },
+  "headers": [],
+  "requests": [],
+  "folders": [
+    {
+      "v": 6,
+      "name": "Auth",
+      "auth": { "authType": "none", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "Signup",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/auth/signup",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "pw.env.set(\"token\", pw.response.body.token)",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": {
+            "contentType": "application/json",
+            "body": "{\n  \"email\": \"anais@example.com\",\n  \"password\": \"Password1!\"\n}"
+          },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Login",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/auth/login",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "pw.env.set(\"token\", pw.response.body.token)",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": {
+            "contentType": "application/json",
+            "body": "{\n  \"email\": \"anais@example.com\",\n  \"password\": \"Password1!\"\n}"
+          },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    },
+    {
+      "v": 6,
+      "name": "Games",
+      "auth": { "authType": "inherit", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "List games (paged)",
+          "method": "GET",
+          "endpoint": "<<baseUrl>>/games?page=0&size=20&sort=createdAt,desc",
+          "params": [
+            { "key": "page", "value": "0", "active": true },
+            { "key": "size", "value": "20", "active": true },
+            { "key": "sort", "value": "createdAt,desc", "active": true }
+          ],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Get game by id",
+          "method": "GET",
+          "endpoint": "<<baseUrl>>/games/1",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Create game",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/games",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": {
+            "contentType": "application/json",
+            "body": "{\n  \"name\": \"Curse of Strahd\",\n  \"gameSystemId\": 1,\n  \"description\": \"A gothic horror campaign.\",\n  \"nbPlayers\": 5,\n  \"organizationId\": 1,\n  \"sessions\": [\n    {\n      \"sessionStartAt\": \"2026-09-01T20:00:00\",\n      \"location\": \"Table 3\"\n    }\n  ]\n}"
+          },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Update game",
+          "method": "PUT",
+          "endpoint": "<<baseUrl>>/games/1",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": {
+            "contentType": "application/json",
+            "body": "{\n  \"name\": \"Curse of Strahd (revised)\",\n  \"description\": \"Updated description.\",\n  \"nbPlayers\": 6,\n  \"sessions\": []\n}"
+          },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Delete game",
+          "method": "DELETE",
+          "endpoint": "<<baseUrl>>/games/1",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    },
+    {
+      "v": 6,
+      "name": "Sessions",
+      "auth": { "authType": "inherit", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "Create session for game",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/games/1/sessions",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": {
+            "contentType": "application/json",
+            "body": "{\n  \"sessionStartAt\": \"2026-09-01T20:00:00\",\n  \"location\": \"Table 3, back room\"\n}"
+          },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    },
+    {
+      "v": 6,
+      "name": "Registrations",
+      "auth": { "authType": "inherit", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "Register to game",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/games/1/registrations",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Unregister from game",
+          "method": "DELETE",
+          "endpoint": "<<baseUrl>>/games/1/registrations",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    },
+    {
+      "v": 6,
+      "name": "Organizations",
+      "auth": { "authType": "inherit", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "Create organization",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/organizations",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": {
+            "contentType": "application/json",
+            "body": "{\n  \"name\": \"Les Des de la Colere\",\n  \"description\": \"Association JDR lyonnaise\",\n  \"city\": \"Lyon\",\n  \"contact\": \"contact@ddlc.fr\",\n  \"creatorId\": 1\n}"
+          },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Get organization by id",
+          "method": "GET",
+          "endpoint": "<<baseUrl>>/organizations/1",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "List all organizations",
+          "method": "GET",
+          "endpoint": "<<baseUrl>>/organizations",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    },
+    {
+      "v": 6,
+      "name": "Memberships",
+      "auth": { "authType": "inherit", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "Join organization",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/organizations/1/memberships",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "List memberships of organization",
+          "method": "GET",
+          "endpoint": "<<baseUrl>>/organizations/1/memberships",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Approve membership",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/memberships/1/approve",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Reject membership",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/memberships/1/reject",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Revoke membership",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/memberships/1/revoke",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": {
+            "contentType": "application/json",
+            "body": "{\n  \"reason\": \"Inactivity for 6 months\"\n}"
+          },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Cancel own membership",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/memberships/1/cancel",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    },
+    {
+      "v": 6,
+      "name": "Admin",
+      "auth": { "authType": "inherit", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "Approve organization (ADMIN)",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/admin/organizations/approve/1",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Reject organization (ADMIN)",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/admin/organizations/reject/1",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    },
+    {
+      "v": 6,
+      "name": "Notifications",
+      "auth": { "authType": "inherit", "authActive": true },
+      "headers": [],
+      "folders": [],
+      "requests": [
+        {
+          "v": "11",
+          "name": "List my notifications",
+          "method": "GET",
+          "endpoint": "<<baseUrl>>/notifications",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        },
+        {
+          "v": "11",
+          "name": "Mark notification read",
+          "method": "POST",
+          "endpoint": "<<baseUrl>>/notifications/1/read",
+          "params": [],
+          "headers": [],
+          "preRequestScript": "",
+          "testScript": "",
+          "auth": { "authType": "inherit", "authActive": true },
+          "body": { "contentType": null, "body": null },
+          "requestVariables": [],
+          "responses": {}
+        }
+      ]
+    }
+  ]
+}

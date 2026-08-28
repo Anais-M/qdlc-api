@@ -1,8 +1,10 @@
 package com.qdlc.api.booking.domain;
 
-import com.qdlc.api.booking.application.AlreadyActiveRegistrationException;
+import com.qdlc.api.booking.application.exception.AlreadyActiveRegistrationException;
+import com.qdlc.api.booking.application.exception.InvalidRegistrationStatusException;
+import com.qdlc.api.booking.domain.enums.RegistrationStatus;
 import com.qdlc.api.identity.domain.User;
-import com.qdlc.api.tabletop.domain.entity.Game;
+import com.qdlc.api.tabletop.domain.entity.Session;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;
@@ -26,7 +28,7 @@ public class Registration {
 
   @ManyToOne
   @JoinColumn(nullable = false)
-  private Game game;
+  private Session session;
 
   @Enumerated(EnumType.STRING)
   @Builder.Default
@@ -43,22 +45,36 @@ public class Registration {
     this.status = RegistrationStatus.CANCELLED;
   }
 
-  public static Registration create(User player, Game game) {
+  public static Registration create(User player, Session session) {
     return Registration.builder()
         .player(player)
-        .game(game)
+        .session(session)
         .status(RegistrationStatus.PENDING)
         .build();
   }
 
   public boolean isActive() {
-    return status == RegistrationStatus.PENDING || status == RegistrationStatus.APPROVED;
+    return status.isActive();
   }
 
   public void reopen() {
     if (isActive()) {
-      throw new AlreadyActiveRegistrationException(game.getId(), player.getId());
+      throw new AlreadyActiveRegistrationException(session.getId(), player.getId());
     }
     this.status = RegistrationStatus.PENDING;
+  }
+
+  public void approve() {
+    if (status != RegistrationStatus.PENDING) {
+      throw new InvalidRegistrationStatusException(id, status);
+    }
+    status = RegistrationStatus.APPROVED;
+  }
+
+  public void reject() {
+    if (status != RegistrationStatus.PENDING) {
+      throw new InvalidRegistrationStatusException(id, status);
+    }
+    status = RegistrationStatus.REJECTED;
   }
 }

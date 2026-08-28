@@ -110,7 +110,18 @@ class MembershipControllerE2ETest extends BaseE2ETest {
   }
 
   @Test
-  void shouldRevokeAsAdmin() {
+  void shouldRejectAsAdmin() {
+    adminSteps.reject(pendingMembershipId).statusCode(200).body("status", equalTo("REJECTED"));
+  }
+
+  @Test
+  void shouldForbidRejectAsNonAdmin() {
+    outsiderSteps.reject(pendingMembershipId).statusCode(403);
+  }
+
+  @Test
+  void shouldRevokeActiveMemberAsAdmin() {
+    adminSteps.approve(pendingMembershipId).statusCode(200);
     adminSteps
         .revoke(pendingMembershipId, "Comportement inapproprié")
         .statusCode(200)
